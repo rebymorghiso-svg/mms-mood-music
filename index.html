@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171025">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>MMS MOOD MUSIC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d1c;color:white;font-family:system-ui;padding:18px}
+header{text-align:center;padding:22px 4px}
+h1{color:#e1a8ff;margin:5px;font-size:27px}
+small,p{color:#beb6cf}
+section{background:#211a35;border:1px solid #493461;border-radius:17px;padding:16px;margin:14px 0}
+button,input,select{border:0;border-radius:10px;padding:12px;font-size:15px}
+button{background:#933fd0;color:white;font-weight:bold;cursor:pointer}
+input,select{background:#342b49;color:white;width:100%;margin:6px 0}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.actions button{flex:1}
+.song{background:#302542;border-radius:12px;padding:12px;margin:8px 0}
+.song strong{display:block;margin-bottom:5px}
+.song small{display:block}
+.song button{font-size:13px;margin:5px 4px 0 0}
+audio{width:100%;margin-top:14px}
+label{display:block;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+<div style="font-size:45px">🎧</div>
+<h1>MMS MOOD MUSIC</h1>
+<small>AI EDITION · La musica delle tue emozioni</small>
+</header>
+
+<section>
+<h3>💜 Come ti senti oggi?</h3>
+<select id="mood" onchange="render()">
+<option>❤️ Romantico</option>
+<option>🌧️ Malinconico</option>
+<option>✨ Nostalgico</option>
+<option>🔥 Energico</option>
+<option>😊 Felice</option>
+<option>🌙 Relax</option>
+</select>
+<div class="actions">
+<button onclick="render()">La mia playlist</button>
+<button onclick="surprise()">🎲 Sorprendimi</button>
+</div>
+</section>
+
+<section>
+<h3>🔎 Cerca la tua musica</h3>
+<input id="search" placeholder="Artista, titolo o emozione">
+<div class="actions">
+<button onclick="findMusic('youtube')">YouTube</button>
+<button onclick="findMusic('spotify')">Spotify</button>
+</div>
+<p>Ascolta nei servizi ufficiali e salva qui i collegamenti che preferisci.</p>
+<input id="title" placeholder="Titolo della canzone">
+<input id="artist" placeholder="Artista">
+<input id="url" placeholder="Link YouTube o Spotify">
+<button onclick="addLink()">❤️ Aggiungi alla raccolta</button>
+</section>
+
+<section>
+<h3>🎵 La mia musica personale</h3>
+<p>Seleziona gli MP3 dall'iPhone o dal PC.</p>
+<input type="file" id="files" accept="audio/*" multiple onchange="importAudio(event)">
+<audio id="player" controls></audio>
+<p id="playing">Nessun brano in riproduzione</p>
+</section>
+
+<section>
+<h3>🎼 La tua raccolta</h3>
+<input id="filter" placeholder="Cerca nella raccolta" oninput="render()">
+<label><input type="checkbox" id="onlyFav" style="width:auto" onchange="render()"> Solo preferiti</label>
+<div id="songs"></div>
+<div class="actions">
+<button onclick="exportList()">Salva backup</button>
+<button onclick="document.getElementById('backup').click()">Importa backup</button>
+</div>
+<input id="backup" type="file" accept=".json" style="display:none" onchange="restore(event)">
+</section>
+
+<script>
+const moods=["❤️ Romantico","🌧️ Malinconico","✨ Nostalgico","🔥 Energico","😊 Felice","🌙 Relax"];
+const key="mms-mood-library-v1";
+let library=[];
+try{library=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
+let localFiles={};
+function save(){localStorage.setItem(key,JSON.stringify(library));render()}
+function unique(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function clean(s){return String(s||"").trim()}
+function addLink(){
+let title=clean(document.getElementById("title").value);
+let artist=clean(document.getElementById("artist").value);
+let url=clean(document.getElementById("url").value);
+if(!title||!/^https:\/\/(www\.)?(youtube\.com|youtu\.be|music\.youtube\.com|open\.spotify\.com)\//i.test(url)){alert("Inserisci un titolo e un link valido di YouTube o Spotify.");return}
+library.push({id:unique(),title,artist,url,mood:document.getElementById("mood").value,fav:true,type:"link"});
+save();
+document.getElementById("title").value="";
+document.getElementById("artist").value="";
+document.getElementById("url").value="";
+}
+function findMusic(service){
+let q=clean(document.getElementById("search").value);
+if(!q){alert("Scrivi cosa vuoi ascoltare");return}
+let url=service==="youtube"?"https://www.youtube.com/results?search_query="+encodeURIComponent(q):"https://open.spotify.com/search/"+encodeURIComponent(q);
+window.open(url,"_blank");
+}
+function importAudio(event){
+for(const file of event.target.files){
+let id=unique();
+localFiles[id]=URL.createObjectURL(file);
+library.push({id,title:file.name.replace(/\.[^.]+$/,""),artist:"File personale",mood:document.getElementById("mood").value,fav:false,type:"local"});
+}
+save();
+}
+function play(id){
+if(!localFiles[id]){alert("Seleziona nuovamente il file audio per ascoltarlo. I file non vengono caricati online.");return}
+let song=library.find(s=>s.id===id);
+let player=document.getElementById("player");
+player.src=localFiles[id];player.play();
+document.getElementById("playing").textContent=song.title;
+}
+function removeSong(id){
+if(!confirm("Eliminare il brano dalla raccolta? Il file originale rimarrà intatto."))return;
+library=library.filter(s=>s.id!==id);save();
+}
+function toggleFav(id){
+let s=library.find(x=>x.id===id);s.fav=!s.fav;save();
+}
+function changeMood(id,value){
+library.find(x=>x.id===id).mood=value;save();
+}
+function render(){
+let mood=document.getElementById("mood").value;
+let filter=clean(document.getElementById("filter").value).toLowerCase();
+let fav=document.getElementById("onlyFav").checked;
+let list=library.filter(s=>(s.mood===mood||filter||fav)&&(!fav||s.fav)&&(!filter||(s.title+" "+s.artist).toLowerCase().includes(filter)));
+let root=document.getElementById("songs");root.innerHTML="";
+if(!list.length){root.textContent="Nessun brano. Aggiungi la tua prima canzone.";return}
+for(const s of list){
+let div=document.createElement("div");div.className="song";
+let strong=document.createElement("strong");strong.textContent=s.title;
+let small=document.createElement("small");small.textContent=s.artist+" · "+s.mood;
+div.append(strong,small);
+let select=document.createElement("select");
+moods.forEach(m=>{let o=document.createElement("option");o.textContent=m;o.selected=m===s.mood;select.append(o)});
+select.onchange=()=>changeMood(s.id,select.value);div.append(select);
+let controls=document.createElement("div");
+let listen=document.createElement("button");listen.textContent="▶ Ascolta";
+listen.onclick=()=>s.type==="local"?play(s.id):window.open(s.url,"_blank");
+let heart=document.createElement("button");heart.textContent=s.fav?"❤️":"🤍";heart.onclick=()=>toggleFav(s.id);
+let del=document.createElement("button");del.textContent="🗑️";del.onclick=()=>removeSong(s.id);
+controls.append(listen,heart,del);div.append(controls);root.append(div);
+}
+}
+function surprise(){
+let list=library.filter(s=>s.mood===document.getElementById("mood").value);
+if(!list.length)list=library;
+if(!list.length){alert("Aggiungi prima qualche brano");return}
+let s=list[Math.floor(Math.random()*list.length)];
+s.type==="local"?play(s.id):window.open(s.url,"_blank");
+}
+function exportList(){
+let data=new Blob([JSON.stringify(library,null,2)],{type:"application/json"});
+let a=document.createElement("a");a.href=URL.createObjectURL(data);a.download="MMS-MOOD-BACKUP.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+async function restore(e){
+let f=e.target.files[0];if(!f)return;
+try{
+let data=JSON.parse(await f.text());
+if(!Array.isArray(data))throw Error();
+library=data.filter(s=>s&&s.id&&s.title).map(s=>({id:String(s.id),title:String(s.title),artist:String(s.artist||""),url:String(s.url||""),mood:moods.includes(s.mood)?s.mood:moods[0],fav:!!s.fav,type:s.type==="local"?"local":"link"}));
+save();alert("Raccolta ripristinata");
+}catch(x){alert("Backup non valido")}
+}
+render();
+</script>
+</body>
+</html>
