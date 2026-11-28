@@ -204,3 +204,22 @@ render();
   }
 })();
 </script>
+<script>
+(function(){
+  const oldAdd = window.addLink;
+  window.addLink = function(){
+    const field = document.getElementById("url");
+    try{
+      const u = new URL(field.value.trim());
+      const hosts = ["m.youtube.com","www.youtube.com","youtube.com","music.youtube.com","youtu.be"];
+      if(u.protocol === "https:" && hosts.includes(u.hostname)){
+        const id = u.hostname === "youtu.be" ? u.pathname.slice(1) : u.searchParams.get("v");
+        if(id && /^[a-zA-Z0-9_-]{11}$/.test(id)){
+          field.value = "https://www.youtube.com/watch?v=" + id;
+        }
+      }
+    }catch(e){}
+    return oldAdd.apply(this,arguments);
+  };
+})();
+</script>
