@@ -182,3 +182,25 @@ render();
 </script>
 </body>
 </html>
+<script>
+(function(){
+  const originalOpen = window.open;
+  const isiOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  window.open = function(url, ...args){
+    if(isiOS && typeof url === "string"){
+      try{
+        const u = new URL(url);
+        if(u.protocol === "https:" && /^(www\.|m\.|music\.)?youtube\.com$|^youtu\.be$/.test(u.hostname)){
+          location.href = "brave://open-url?url=" + encodeURIComponent(u.href);
+          return null;
+        }
+      }catch(e){}
+    }
+    return originalOpen.call(window,url,...args);
+  };
+  if(isiOS){
+    const btn = document.querySelector('button[onclick="findMusic(\'youtube\')"]');
+    if(btn) btn.textContent = "🎧 Ascolta con Brave";
+  }
+})();
+</script>
