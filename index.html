@@ -223,3 +223,19 @@ render();
   };
 })();
 </script>
+<script>
+(function(){
+  const nativeOpen = Window.prototype.open;
+  const previousOpen = window.open;
+  window.open = function(url, ...args){
+    try{
+      const u = new URL(url);
+      if(u.protocol === "https:" &&
+      ["www.youtube.com","m.youtube.com","youtube.com","youtu.be","music.youtube.com"].includes(u.hostname)){
+        return nativeOpen.call(window,u.href,"_blank");
+      }
+    }catch(e){}
+    return previousOpen.call(window,url,...args);
+  };
+})();
+</script>
