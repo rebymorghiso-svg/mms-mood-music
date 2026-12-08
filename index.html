@@ -273,4 +273,31 @@ body.mms-minimal button:not(:disabled):active{transform:scale(.97)}
 body.mms-minimal button:focus-visible,body.mms-minimal select:focus-visible{outline:2px solid #e8bcff;outline-offset:3px}
 body.mms-minimal button:disabled{opacity:.42;box-shadow:none!important;text-shadow:none!important}
 @media(prefers-reduced-motion:reduce){body.mms-minimal button{transition:none!important}}
+</style><style id="mms-neon-menus">
+body.mms-minimal #mm-sources .quick-search>button{--neon-rgb:189,127,255}
+body.mms-minimal #mm-sources .quick-search>button:nth-of-type(2){--neon-rgb:66,215,255}
+body.mms-minimal #mm-sources #mm-quick-paste{--neon-rgb:255,100,196;background:linear-gradient(135deg,#47213f,#28182f)!important}
+body.mms-minimal #mm-nav button:nth-child(1){--neon-rgb:184,111,255}
+body.mms-minimal #mm-nav button:nth-child(2){--neon-rgb:255,100,190}
+body.mms-minimal #mm-nav button:nth-child(3){--neon-rgb:104,213,255}
+body.mms-minimal #mm-nav select{--neon-rgb:127,153,255;color-scheme:dark}
+body.mms-minimal #mm-sources .quick-search>button,body.mms-minimal #mm-nav button,body.mms-minimal #mm-nav select{border-color:rgba(var(--neon-rgb),.85);box-shadow:0 0 12px rgba(var(--neon-rgb),.30),inset 0 0 12px rgba(var(--neon-rgb),.13)}
+body.mms-minimal .mm-current,body.mms-minimal #mm-panel{color:#f7efff}
+body.mms-minimal .mm-current h2,body.mms-minimal .mm-current h3,body.mms-minimal #mm-panel h2,body.mms-minimal #mm-panel h3{color:#ead3ff;text-shadow:0 0 12px #bd78ff44}
+body.mms-minimal .mm-current details,body.mms-minimal #mm-panel details{border:1px solid #875eb76b;border-radius:14px;background:linear-gradient(140deg,#2c1b40aa,#191226aa);padding:8px;margin-block:10px}
+body.mms-minimal .mm-current summary,body.mms-minimal #mm-panel summary{color:#efdcff;background:linear-gradient(125deg,#392351,#241933);border:1px solid #9569ce88;border-radius:10px;padding:12px;box-shadow:0 0 8px #ae78ee25;cursor:pointer}
+body.mms-minimal .mm-current details[open]>summary,body.mms-minimal #mm-panel details[open]>summary{border-color:#c691ff;color:#fff;box-shadow:0 0 12px #b279ff55;margin-bottom:10px}
+body.mms-minimal .mm-current input:not([type=checkbox]):not([type=range]):not([type=color]),body.mms-minimal .mm-current textarea,body.mms-minimal .mm-current select,body.mms-minimal #mm-panel select,body.mms-minimal #mm-sources input{background:#1b1329;color:#fff;border:1px solid #a477cf;border-radius:12px;color-scheme:dark;box-shadow:inset 0 0 8px #b17cff16}
+body.mms-minimal .mm-current input::placeholder,body.mms-minimal .mm-current textarea::placeholder,body.mms-minimal #mm-sources input::placeholder{color:#b5a2c9}
+body.mms-minimal .mm-current input:focus-visible,body.mms-minimal .mm-current textarea:focus-visible,body.mms-minimal .mm-current select:focus-visible{outline:2px solid #c999ff;outline-offset:2px}
+body.mms-minimal .mm-current input[type=checkbox],body.mms-minimal #mm-panel input[type=checkbox],body.mms-minimal #mm-panel input[type=range]{accent-color:#c18aff}
+body.mms-minimal .mm-current a,body.mms-minimal #mm-panel a{color:#95dfff;text-decoration-color:#95dfff88}
+body.mms-minimal .mm-current .notice,body.mms-minimal #mm-panel .notice{color:#d0bedf}
+body.mms-minimal .mm-current .exp-card,body.mms-minimal .mm-current .song,body.mms-minimal #mm-panel .exp-card{border-color:#845eb766;border-radius:14px}
+body.mms-minimal #mm-panel details button,body.mms-minimal .mm-current button:not([data-art]){background:linear-gradient(145deg,#3b2453,#251832);color:#fff;border:1px solid rgba(var(--neon-rgb),.7);box-shadow:0 0 8px rgba(var(--neon-rgb),.2)}
+body.mms-minimal .mm-current button[aria-label^="Elimina"],body.mms-minimal .mm-current button.danger{--neon-rgb:255,100,125;color:#ffd2da!important}
+body.mms-minimal #mms-download-start,body.mms-minimal #mms-ios-run{--neon-rgb:70,218,255}
+body.mms-minimal #mms-download-stop{--neon-rgb:255,122,153}
+body.mms-minimal #mms-download-progress{accent-color:#b980ff}
+body.mms-minimal .mm-current button:disabled,body.mms-minimal #mm-panel button:disabled{opacity:.42;box-shadow:none!important}
 </style></body></html>
