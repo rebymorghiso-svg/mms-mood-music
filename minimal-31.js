@@ -1,0 +1,37 @@
+(()=>{'use strict';
+const d=document, $=id=>d.getElementById(id), main=d.querySelector('main'), layout=main.querySelector('.layout');
+const make=(tag,parent,label,id)=>{let el=d.createElement(tag);if(id)el.id=id;if(label)el.textContent=label;parent.append(el);return el};
+const button=(parent,label,fn)=>{let b=make('button',parent,label);b.type='button';b.onclick=fn;return b};
+let classic=false;try{classic=localStorage.getItem('mms-layout-31')==='classic'}catch{}
+const toggle=button(main,classic?'Grafica Minimal':'Grafica classica',()=>{if(!confirm('Cambiare grafica? La riproduzione corrente si interromperà.'))return;localStorage.setItem('mms-layout-31',classic?'minimal':'classic');location.reload()});toggle.id='minimal-switch';main.insertBefore(toggle,main.querySelector('.quick-search'));if(classic)return;
+const style=make('style',d.head);style.textContent=`
+body.mms-minimal{padding:10px 12px calc(105px + env(safe-area-inset-bottom));background:#100c19}body.mms-minimal main{max-width:760px}body.mms-minimal header{min-height:0!important;height:auto!important;padding:12px!important}body.mms-minimal .hero-art{max-height:120px!important}body.mms-minimal #top-nav,body.mms-minimal .mms-fold-tools{display:none!important}body.mms-minimal .layout{display:block!important}body.mms-minimal .layout>section:not(.mm-current){display:none!important}body.mms-minimal .mm-current .mms-fold-toggle{display:none}#mm-sources,#mm-panel{background:#21182d;border:1px solid #55436b;border-radius:16px;padding:12px;margin:12px 0}#mm-sources .quick-search{position:static!important;padding:0!important;margin:0!important}#mm-sources .actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#mm-sources .actions button{font-size:12px;padding:10px 2px}#mm-sources button[aria-pressed=true]{background:#8151b1;border-color:#e4bdff}#mm-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}#mm-nav button,#mm-nav select{font-size:12px;padding:10px 3px;margin:0}#mm-nav button[aria-current=true]{background:#8350b8}#mm-dock{position:fixed;bottom:0;left:0;right:0;z-index:1000;background:#191321;border-top:1px solid #725492;padding:9px 10px calc(9px + env(safe-area-inset-bottom))}#mm-dock>div{max-width:760px;margin:auto;display:flex;align-items:center;gap:6px}#mm-dock button{padding:9px;min-width:36px}#mm-track{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}#mm-panel[hidden],#mm-panel [hidden],#mm-sources [hidden]{display:none!important}#minimal-switch{font-size:12px;padding:8px}#mm-panel section{margin:8px 0}#mm-panel details{margin:8px 0}#mm-panel audio,#mm-panel video{max-width:100%}#mm-panel .mms-fold-toggle{display:none}
+`;
+const searchBox=main.querySelector('.quick-search'), input=$('search'), actions=searchBox.querySelector('.actions');
+const sources=make('div',main,'','mm-sources');main.insertBefore(sources,searchBox);make('h2',sources,'Sorgente musicale');sources.append(searchBox);
+const nav=make('nav',main,'','mm-nav');main.insertBefore(nav,layout);
+const panel=make('div',main,'','mm-panel');main.insertBefore(panel,layout);panel.hidden=true;
+const dock=make('div',d.body,'','mm-dock'), row=make('div',dock), track=make('span',row,'Nessun brano','mm-track');
+const player=$('mms-player'), localPanel=make('section',panel);make('h2',localPanel,'Lettore file personali');
+panel.insertBefore(player,localPanel);
+['audio','video','playing'].forEach(id=>localPanel.append($(id)));localPanel.append($('continuous').closest('label'));
+const opts=make('details',panel);make('summary',opts,'Metodo di ascolto e playlist');opts.append($('method').previousElementSibling,$('method'));const help=$('discover').querySelector('details');if(help)opts.append(help);['queue-play','queue-resume'].forEach(id=>opts.append($(id)));
+const timer=make('details',panel);make('summary',timer,'Timer di spegnimento');timer.append($('sleep-min').closest('.exp-card'));
+make('p',panel,'Brave e Spotify esterni utilizzano i propri comandi.').className='notice';
+const media=()=>['audio','video'].map($).find(m=>!m.hidden&&m.getAttribute('src'));
+const step=n=>{const list=visible().filter(s=>s.type==='local'),i=list.findIndex(s=>s.id===playingId);if(i>=0&&list[i+n])play(list[i+n])};
+button(row,'⏮',()=>queueActive?$('queue-prev').click():step(-1));button(row,'▶ / Ⅱ',()=>{if(queueActive)return $('queue-toggle').click();const m=media();if(m){if(m.paused)m.play().catch(()=>{});else m.pause()}else showPlayer(true)});button(row,'⏭',()=>queueActive?$('queue-next').click():step(1));const expand=button(row,'Player ↑',()=>showPlayer(panel.hidden));
+const oldSet=setFold;function showPlayer(open){panel.hidden=!open;expand.textContent=open?'Player ↓':'Player ↑';if(open){oldSet('mms-player',true,false);panel.scrollIntoView({block:'start'})}}
+const tabs=[];function show(id,fav=false){layout.querySelectorAll(':scope > section').forEach(s=>s.classList.toggle('mm-current',s.id===id));oldSet(id,true,false);tabs.forEach(t=>t.b.setAttribute('aria-current',String(t.id===id&&t.fav===fav)));if(id==='collection'){$('fav').checked=fav;renderSongs()}if(id==='appearance')$('appearance').querySelector('.festive-settings').open=true}
+function tab(label,id,fav=false){tabs.push({id,fav,b:button(nav,label,()=>show(id,fav))})}
+tab('⌂ Home','home-moods');tab('♡ Preferiti','collection',true);tab('♫ Raccolte','collection');const more=make('select',nav);more.setAttribute('aria-label','Altre funzioni');[['','Altro ▾'],['discover','Salva link'],['sing','Karaoke / Lyrics'],['personal','File personali'],['mms-experiences','Esperienze / Radio'],['appearance','Temi e impostazioni']].forEach(([v,t])=>more.add(new Option(t,v)));more.onchange=()=>{if(more.value)show(more.value);more.value=''};
+let selected='youtube';const sourceButtons=[...actions.querySelectorAll('button[data-source]')];const local=button(actions,'File locali',()=>select('local'));local.dataset.source='local';sourceButtons.push(local);
+const go=button(searchBox,'Cerca',()=>{if(selected==='local')$('files').click();else if(input.value.trim())search(selected);else input.focus()});
+function select(v){selected=v;sourceButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.source===v)));input.hidden=v==='local';input.placeholder='Cerca artista o titolo';go.textContent=v==='local'?'Sfoglia / importa file':'Cerca';if(v==='local')show('personal')}
+sourceButtons.forEach(b=>b.onclick=()=>select(b.dataset.source));input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go.click()}});
+openFold=function(id){if(id==='mms-player')showPlayer(true);else show(id,id==='collection'&&$('fav').checked)};
+setFold=function(id,open,remember=true){if(id==='mms-player'&&!open&&queueActive)return;return oldSet(id,open,remember)};
+function sync(){track.textContent=queueActive?(queue[queueIndex]?.title||'YouTube'):(media()?$('playing').textContent:'Nessun brano');}
+const obs=new MutationObserver(sync);['queue-title','playing'].forEach(id=>obs.observe($(id),{childList:true,subtree:true,characterData:true}));obs.observe(player,{attributes:true,attributeFilter:['hidden']});['audio','video'].forEach(id=>{const m=$(id);m.addEventListener('play',()=>{sync();if(!queueActive)showPlayer(true)});m.addEventListener('pause',sync)});
+document.body.classList.add('mms-minimal');select('youtube');show('home-moods');sync();
+})();
