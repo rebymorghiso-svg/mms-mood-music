@@ -301,13 +301,15 @@ body.mms-minimal #mms-download-stop{--neon-rgb:255,122,153}
 body.mms-minimal #mms-download-progress{accent-color:#b980ff}
 body.mms-minimal .mm-current button:disabled,body.mms-minimal #mm-panel button:disabled{opacity:.42;box-shadow:none!important}
 </style><style id="mms-neon-type">
-body.mms-minimal #mm-tools button,body.mms-minimal #mm-nav button,body.mms-minimal #mm-nav select,body.mms-minimal #mm-sources button,body.mms-minimal #mm-back-player,body.mms-minimal #mm-panel summary,body.mms-minimal .mm-current summary{font-family:"Avenir Next Condensed","DIN Alternate","Arial Narrow",system-ui,sans-serif!important;font-weight:700!important;font-variant-caps:normal!important;text-transform:uppercase;letter-spacing:.085em!important;line-height:1.25!important}
-body.mms-minimal #mm-tools button{font-size:clamp(12px,3.7vw,17px)!important;color:rgb(var(--neon-rgb))!important;text-shadow:0 0 9px rgba(var(--neon-rgb),.45)!important}
-body.mms-minimal #mm-tools button>span{font-family:system-ui,sans-serif!important;font-size:26px!important;letter-spacing:normal!important;line-height:1.15!important}
-body.mms-minimal #mm-nav button,body.mms-minimal #mm-nav select{font-size:clamp(11px,3.4vw,16px)!important;color:rgb(var(--neon-rgb))!important;letter-spacing:.055em!important}
-body.mms-minimal #mm-sources .quick-search>button{color:rgb(var(--neon-rgb))!important;font-size:clamp(15px,4.2vw,20px)!important;text-shadow:0 0 9px rgba(var(--neon-rgb),.45)}
-body.mms-minimal #mm-sources button[data-source]{font-size:clamp(11px,3.2vw,15px)!important;letter-spacing:.025em!important}
-body.mms-minimal #mm-panel summary,body.mms-minimal .mm-current summary{color:#e4bfff!important;font-size:clamp(14px,4vw,18px)!important;letter-spacing:.055em!important}
-body.mms-minimal .mm-current button:not([data-art]),body.mms-minimal #mm-panel details button{font-family:"Avenir Next Condensed","DIN Alternate",system-ui,sans-serif!important;font-weight:700!important;letter-spacing:.035em!important}
-body.mms-minimal #local-file-list button,body.mms-minimal .song button{font-family:system-ui,sans-serif!important;text-transform:none!important;letter-spacing:normal!important}
+body.mms-minimal #mm-tools button,body.mms-minimal #mm-nav button,body.mms-minimal #mm-nav select,body.mms-minimal #mm-sources button,body.mms-minimal #mm-back-player{font-family:"Avenir Next","Trebuchet MS",system-ui,sans-serif!important;font-weight:800!important;font-style:italic!important;text-transform:none!important;letter-spacing:-.025em!important;line-height:1.28!important;color:#fff!important;text-shadow:1px 1px 0 rgba(var(--neon-rgb),.85),0 0 9px rgba(var(--neon-rgb),.5)!important}
+body.mms-minimal #mm-tools button{font-size:clamp(13px,3.8vw,18px)!important}
+body.mms-minimal #mm-tools button>span{font-family:system-ui,sans-serif!important;font-style:normal!important;font-size:26px!important;letter-spacing:normal!important;line-height:1.15!important;color:rgb(var(--neon-rgb));text-shadow:0 0 12px rgba(var(--neon-rgb),.8)}
+body.mms-minimal #mm-nav button,body.mms-minimal #mm-nav select{font-size:clamp(12px,3.4vw,16px)!important}
+body.mms-minimal #mm-sources .quick-search>button{font-size:clamp(15px,4.2vw,21px)!important}
+body.mms-minimal #mm-sources button[data-source]{font-size:clamp(11px,3.2vw,15px)!important}
+body.mms-minimal #mm-panel summary,body.mms-minimal .mm-current summary{font-family:"Avenir Next","Trebuchet MS",system-ui,sans-serif!important;font-weight:700!important;font-style:italic!important;color:#f5dcff!important;font-size:clamp(14px,4vw,18px)!important;letter-spacing:.015em!important;text-shadow:1px 1px 0 #9760c9,0 0 9px #bd78ff55}
+body.mms-minimal .mm-current button:not([data-art]),body.mms-minimal #mm-panel details button{font-family:"Avenir Next","Trebuchet MS",system-ui,sans-serif!important;font-weight:700!important;font-style:italic!important;letter-spacing:.015em!important;text-shadow:0 0 7px rgba(var(--neon-rgb),.4)}
+body.mms-minimal #local-file-list button,body.mms-minimal .song button{font-family:system-ui,sans-serif!important;font-style:normal!important;text-transform:none!important;letter-spacing:normal!important;text-shadow:none!important}
+body.mms-minimal #mm-tools button{position:relative;overflow:hidden}
+body.mms-minimal #mm-tools button::after{content:"";position:absolute;bottom:5px;left:28%;right:28%;height:2px;border-radius:4px;background:linear-gradient(90deg,transparent,rgb(var(--neon-rgb)),transparent);box-shadow:0 0 8px rgba(var(--neon-rgb),.8);pointer-events:none}
 </style></body></html>
