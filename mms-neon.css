@@ -8,7 +8,7 @@ body header,body.mms-minimal #mm-brand.mms-neon-ready{background:radial-gradient
 body header:before{opacity:.12}
 body header .hero-art.mms-neon-ready{background:#03040a!important;box-shadow:none!important;border-radius:20px!important}
 body.mms-minimal #mm-brand.mms-neon-ready{padding:16px 14px!important}
-body.mms-minimal #mm-brand.mms-neon-ready>.mms-neon-art{max-width:220px!important;border-radius:16px!important;filter:none!important}
+body.mms-minimal #mm-brand.mms-neon-ready>.mms-neon-art{max-width:320px!important;border-radius:16px!important;filter:none!important}
 body h1,body h2,body h3,body.mms-minimal #mm-brand strong{color:#f2f6ff!important;text-shadow:0 1px 0 #fff8,0 3px 2px #000,0 0 16px #00dfff35!important;letter-spacing:.025em}
 body.mms-minimal #mm-brand small,body .hero-sub,body header small{color:#bdcbe1!important}
 body section,body.mms-minimal #mm-panel,body.mms-minimal #mms-ios-bridge,body .exp-card,body dialog{background:linear-gradient(145deg,#17223166,transparent 38%),linear-gradient(315deg,#39102d44,transparent 50%),#090b13!important;border:1px solid #647089!important;border-radius:20px;box-shadow:inset 0 1px 0 #ffffff35,0 8px 26px #0006!important}
@@ -86,5 +86,4 @@ body .creator-signature{background:linear-gradient(115deg,#11303e88,#180d2288)!i
 :root body :is(#mm-transport,#mm-dock,#mms-player) button:not(:disabled):active:not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){filter:brightness(.9);box-shadow:inset 0 3px 8px #0007,0 0 16px rgba(var(--neon),.8)!important}
 /* Keep the original neon hero as the only brand artwork; retain track covers. */
 :root body header .hero-art.mms-neon-ready>:not(.mms-neon-art){display:none!important}
-:root body header .hero-art.mms-neon-ready{max-width:300px!important}
-:root body #mm-art:is([src="mms-icon-512-v21.png"],[src="./mms-icon-512-v21.png"]){display:none!important}
+:root body #mm-art:is([src="mms-icon-512-v21.png"],[src="./mms-icon-512-v21.png"]){display:block!important;width:64px!important;height:64px!important;aspect-ratio:1!important;object-fit:contain!important;margin:0 auto 12px!important}
