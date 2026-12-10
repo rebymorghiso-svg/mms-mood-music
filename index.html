@@ -604,4 +604,13 @@ body.mms-minimal #mm-nav,body.mms-minimal #mm-dock{background:linear-gradient(11
 body.mms-minimal :is(#mm-panel,#mms-ios-bridge) details{border:1px solid #8b62c9;background:linear-gradient(145deg,#241a38,#100b1b)!important}
 body.mms-minimal :is(#mm-panel,#mm-sources,#mms-ios-bridge) :is(input:not([type=range]):not([type=checkbox]),select,textarea){background:#100d20!important;border-color:#7d65b7!important;color:#fff!important}
 @media(max-width:360px){body.mms-minimal #mm-brand img{width:56px;height:56px}body.mms-minimal #mm-brand strong{font-size:15px}}
-</style></body></html>
+</style><style id="mms-neon-art-integration">
+header .hero-art.mms-neon-ready{background:#07050d!important;aspect-ratio:auto!important;height:auto!important;max-width:440px!important;margin:0 auto!important;overflow:hidden;border-radius:20px}
+header .hero-art.mms-neon-ready:before,header .hero-art.mms-neon-ready:after{display:none!important}
+header .hero-art.mms-neon-ready>.mms-neon-art{display:block;width:100%!important;height:auto!important;max-width:440px!important;object-fit:contain;object-position:center}
+body.mms-minimal #mm-brand.mms-neon-ready{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;overflow:hidden;align-items:center}
+body.mms-minimal #mm-brand.mms-neon-ready>img:not(.mms-neon-art){display:none!important}
+body.mms-minimal #mm-brand.mms-neon-ready>.mms-neon-art{grid-column:1/-1;width:100%!important;height:auto!important;max-width:320px!important;max-height:320px!important;aspect-ratio:1;object-fit:contain;justify-self:center;border-radius:12px;box-shadow:none!important}
+body.mms-minimal #mm-brand.mms-neon-ready>div{min-width:0}
+body.mms-minimal #mm-brand.mms-neon-ready #minimal-switch{justify-self:end}
+</style><script id="mms-neon-art-loader">(()=>{'use strict';const target=document.getElementById('mm-brand')||document.querySelector('header .hero-art');if(!target)return;const art=new Image();art.className='mms-neon-art';art.alt='MMS Mood Music — cuffie cromate, cuore musicale e logo neon';art.width=960;art.height=960;art.decoding='async';art.onload=()=>{if(!art.naturalWidth)return;target.insertBefore(art,target.firstChild);target.classList.add('mms-neon-ready')};art.src='./mms-neon-hero.webp'})();</script></body></html>
