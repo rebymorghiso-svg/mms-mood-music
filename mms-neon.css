@@ -39,3 +39,43 @@ body.mms-minimal #mm-nav select:not([hidden]):not(:disabled){background:#080d17!
 body header .hero-copy{background:transparent!important}
 body .creator-signature{background:linear-gradient(115deg,#11303e88,#180d2288)!important;border-color:#94afc6!important;box-shadow:inset 0 1px 0 #fff6,0 0 12px #ff00c333!important}
 @media(prefers-reduced-motion:reduce){body button{transition:none!important}}
+/* Varied neon palette, including controls created dynamically by the player. */
+:root body :is(button,.nav a,summary,select){--neon:0,229,255}
+:root body :is(button,.nav a,summary,select):nth-of-type(12n+1){--neon:255,55,115}
+:root body :is(button,.nav a,summary,select):nth-of-type(12n+2){--neon:0,229,255}
+:root body :is(button,.nav a,summary,select):nth-of-type(12n+3){--neon:55,255,140}
+:root body :is(button,.nav a,summary,select):nth-of-type(12n+4){--neon:255,180,35}
+:root body :is(button,.nav a,summary,select):nth-of-type(12n+5){--neon:70,135,255}
+:root body :is(button,.nav a,summary,select):nth-of-type(12n+6){--neon:255,65,215}
+:root body :is(button,.nav a,summary,select):nth-of-type(12n+7){--neon:180,255,40}
+:root body :is(button,.nav a,summary,select):nth-of-type(12n+8){--neon:255,100,35}
+:root body :is(button,.nav a,summary,select):nth-of-type(12n+9){--neon:45,255,215}
+:root body :is(button,.nav a,summary,select):nth-of-type(12n+10){--neon:180,110,255}
+:root body :is(button,.nav a,summary,select):nth-of-type(12n+11){--neon:255,220,70}
+:root body :is(button,.nav a,summary,select):nth-of-type(12n){--neon:255,85,85}
+:root body :is(button,.nav a,summary,select):not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){background:linear-gradient(165deg,#ffffff55,transparent 25%),linear-gradient(145deg,rgba(var(--neon),.37),#080b13 60%,rgba(var(--neon),.16))!important;border:1px solid rgb(var(--neon))!important;box-shadow:inset 0 1px 2px #ffffffb0,inset 0 -2px 3px #000b,0 0 5px rgba(var(--neon),.8),0 0 14px rgba(var(--neon),.3)!important;color:#f8fbff!important;border-radius:14px;text-shadow:0 2px 2px #000}
+:root body :is(button,.nav a,summary):not(#mms-palette-reserved-a):not(#mms-palette-reserved-b):hover{filter:brightness(1.15);box-shadow:inset 0 1px 2px #fff,0 0 8px rgb(var(--neon)),0 0 20px rgba(var(--neon),.45)!important}
+:root body :is(button,.nav a,summary,select):not(#mms-palette-reserved-a):not(#mms-palette-reserved-b):focus-visible{outline:2px solid #fff!important;outline-offset:3px}
+:root body button:is([aria-pressed=true],[aria-current=true],.active):not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){outline:2px solid #fff;outline-offset:2px}
+:root body .mms-signature-icon:not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){color:#fff!important;filter:drop-shadow(0 2px 1px #000) drop-shadow(0 0 5px rgb(var(--neon)))!important}
+:root body :is(section,.exp-card,dialog){--panel-neon:0,200,255}
+:root body :is(section,.exp-card):nth-of-type(5n+2){--panel-neon:255,65,175}
+:root body :is(section,.exp-card):nth-of-type(5n+3){--panel-neon:30,240,150}
+:root body :is(section,.exp-card):nth-of-type(5n+4){--panel-neon:255,170,45}
+:root body :is(section,.exp-card):nth-of-type(5n){--panel-neon:75,145,255}
+:root body :is(section,.exp-card,dialog,#mm-panel,#mms-ios-bridge):not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){background:linear-gradient(135deg,rgba(var(--panel-neon,0,200,255),.15),transparent 50%),#080b12!important;border-color:rgba(var(--panel-neon,0,200,255),.65)!important;box-shadow:inset 0 1px 0 #ffffff35,0 0 14px rgba(var(--panel-neon,0,200,255),.12)!important}
+:root body details:not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){background:#090e17!important;border-color:#536779!important}
+:root body :is(#mm-nav,#mm-dock,#top-nav):not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){background:linear-gradient(110deg,#082330f5,#080b12fa 50%,#09271ff5)!important;border-color:#73b8c5!important}
+:root body .creator-signature:not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){background:linear-gradient(110deg,#07374888,#09332288)!important;border-color:#54e6cf!important}
+:root body #mm-sources button[aria-label="MMS Music Downloader"]{--neon:255,135,35!important;background-image:linear-gradient(165deg,#ffffff55,transparent 25%),linear-gradient(145deg,#8c420d,#160f08 60%,#482606)!important;background-color:#160f08!important;border-color:#ff982e!important;box-shadow:inset 0 1px 2px #ffffffb0,0 0 7px #ff982e,0 0 17px #ff982e55!important}
+:root body #mm-nav select{--neon:255,205,45!important}
+:root body #mm-tools button:nth-of-type(4n+1){--neon:255,95,35!important}
+:root body #mm-tools button:nth-of-type(4n+2){--neon:60,170,255!important}
+:root body #mm-tools button:nth-of-type(4n+3){--neon:170,255,40!important}
+:root body #mm-tools button:nth-of-type(4n){--neon:255,60,205!important}
+/* Polished light, inspired by the illuminated earcups in the original logo. */
+:root body :is(button,.nav a,summary,select):not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){background-image:linear-gradient(165deg,#ffffff80 0%,#ffffff18 12%,transparent 30%,#0004 65%,#ffffff18 94%,#ffffff55 100%),linear-gradient(135deg,rgba(var(--neon),.62),#080b13 58%,rgba(var(--neon),.28))!important;border:2px solid rgb(var(--neon))!important;box-shadow:inset 0 2px 1px #ffffffc0,inset 0 -2px 4px #000b,inset 0 0 12px rgba(var(--neon),.3),0 0 5px rgba(var(--neon),.95),0 0 16px rgba(var(--neon),.42),0 0 26px rgba(var(--neon),.12)!important}
+:root body :is(button,.nav a,summary):not(#mms-palette-reserved-a):not(#mms-palette-reserved-b):active{filter:brightness(.92);box-shadow:inset 0 2px 7px #0009,0 0 12px rgba(var(--neon),.6)!important}
+:root body :is(section,.exp-card,dialog,#mm-panel,#mms-ios-bridge):not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){background-image:radial-gradient(ellipse at 0 0,rgba(var(--panel-neon,0,200,255),.23),transparent 65%),linear-gradient(155deg,#ffffff08,transparent 28%)!important;border-color:rgba(var(--panel-neon,0,200,255),.85)!important;box-shadow:inset 0 1px 1px #ffffff55,0 0 16px rgba(var(--panel-neon,0,200,255),.19),0 8px 26px #0006!important}
+:root body #mm-brand.mms-neon-ready,:root body header{box-shadow:inset 0 1px 2px #ffffffb0,-4px 0 18px #00dfff55,4px 0 18px #ff00c355,0 10px 32px #0008!important}
+:root body .mms-neon-art{filter:drop-shadow(-3px 0 8px #00dfff22) drop-shadow(3px 0 8px #ff00c322)!important}
