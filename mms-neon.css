@@ -1,0 +1,41 @@
+/* MMS: original artwork palette, chrome surfaces and cyan / magenta light. */
+:root{--accent:#00e5ff;--festive:#ff25d6;--mms-cyan:#00e5ff;--mms-pink:#ff25d6;--mms-silver:#edf4ff;color-scheme:dark}
+html{background:#03040a}
+body,body.mms-minimal{background:radial-gradient(ellipse at 0 0,#003c5355,transparent 42%),radial-gradient(ellipse at 100% 12%,#65004c44,transparent 46%),#03040a!important;color:#edf4ff}
+body main{max-width:1100px}
+body.mms-minimal main{max-width:760px}
+body header,body.mms-minimal #mm-brand.mms-neon-ready{background:radial-gradient(ellipse at 0 0,#00506b33,transparent 55%),radial-gradient(ellipse at 100% 100%,#ff00c322,transparent 55%),#05060c!important;border:1px solid #b8c5e0!important;border-radius:26px!important;box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 2px #6a739c, -3px 0 18px #00dfff35,3px 0 18px #ff00c335!important}
+body header:before{opacity:.12}
+body header .hero-art.mms-neon-ready{background:#03040a!important;box-shadow:none!important;border-radius:20px!important}
+body.mms-minimal #mm-brand.mms-neon-ready{padding:16px 14px!important}
+body.mms-minimal #mm-brand.mms-neon-ready>.mms-neon-art{max-width:320px!important;border-radius:16px!important;filter:none!important}
+body h1,body h2,body h3,body.mms-minimal #mm-brand strong{color:#f2f6ff!important;text-shadow:0 1px 0 #fff8,0 3px 2px #000,0 0 16px #00dfff35!important;letter-spacing:.025em}
+body.mms-minimal #mm-brand small,body .hero-sub,body header small{color:#bdcbe1!important}
+body section,body.mms-minimal #mm-panel,body.mms-minimal #mms-ios-bridge,body .exp-card,body dialog{background:linear-gradient(145deg,#17223166,transparent 38%),linear-gradient(315deg,#39102d44,transparent 50%),#090b13!important;border:1px solid #647089!important;border-radius:20px;box-shadow:inset 0 1px 0 #ffffff35,0 8px 26px #0006!important}
+body .song{border-color:#45506888!important}
+body .cover,body.mms-minimal #mm-art{border-radius:16px;outline:1px solid #afbdd5;box-shadow:-3px 0 14px #00dfff33,3px 0 14px #ff00c333!important}
+body button,body .nav a,body.mms-minimal :is(#mm-tools,#mm-sources,#mm-nav,#mm-dock,#mm-panel,#mm-transport,#mms-ios-bridge,.mm-current,#mm-brand) button:not([hidden]):not(:disabled):not(.mm-play){--electric:0,225,255;background:linear-gradient(165deg,#e9f4ff33 0%,#a7c7e00a 19%,transparent 23%),linear-gradient(145deg,#103143,#080b14 48%,#231026)!important;border:1px solid #98b3ca!important;border-radius:14px;color:#f5f8ff!important;box-shadow:inset 0 1px 1px #ffffffe0,inset 0 -2px 3px #000b,0 0 5px #00dfff44!important;text-shadow:0 2px 2px #000;transition:box-shadow .16s ease,filter .16s ease}
+body button:not(:disabled):hover,body .nav a:hover{filter:brightness(1.15);box-shadow:inset 0 1px 1px #fff,0 0 14px #00dfff66!important}
+body button:focus-visible,body a:focus-visible,body input:focus-visible,body select:focus-visible,body textarea:focus-visible{outline:2px solid #fff!important;outline-offset:3px;box-shadow:0 0 0 5px #00dfff77!important}
+body button:disabled{opacity:.45}
+body button.primary,body #surprise,body.mms-minimal #mm-transport button.mm-play:not(:disabled){background:radial-gradient(ellipse at 35% 0,#fff9,transparent 40%),linear-gradient(150deg,#ff4adf,#a40091 48%,#350943)!important;border:1px solid #ffd8fa!important;color:white!important;box-shadow:inset 0 1px 2px #fff,0 0 7px #ff20d8,0 0 20px #ff00c344!important}
+body button[aria-pressed=true],body button[aria-current=true],body .moods button.active{border-color:#84f7ff!important;box-shadow:inset 0 1px 1px #fff,0 0 0 1px #00e5ff,0 0 16px #00dfff66!important}
+body input:not([type=range]):not([type=checkbox]):not([type=radio]),body select,body textarea,body.mms-minimal :is(#mm-panel,#mm-sources,#mms-ios-bridge) :is(input:not([type=range]):not([type=checkbox]),select,textarea){background:#060a12!important;border:1px solid #667b95!important;color:#edf4ff!important;border-radius:12px;box-shadow:inset 0 2px 7px #0009!important}
+body input::placeholder,body textarea::placeholder{color:#a5b4ca;opacity:1}
+body input[type=range]{accent-color:#00e5ff!important}
+body a{color:#7eefff}
+body.mms-minimal #mm-sources{background:transparent!important;box-shadow:none!important}
+body.mms-minimal :is(#mm-tools,#mm-sources,#mm-nav) button.mms-signature-button:not(:disabled) .mms-signature-icon{color:#eef8ff!important;filter:drop-shadow(0 -1px 0 #fff) drop-shadow(0 2px 1px #000) drop-shadow(0 0 5px #00dfff88)!important}
+body.mms-minimal #mm-sources .actions button{border-color:#6bf3ff!important;box-shadow:inset 0 1px 2px #fff9,0 0 9px #00dfff55!important}
+body.mms-minimal #mm-sources button[aria-label="MMS Music Downloader"],body #mms-download,body.mms-minimal #mm-fav{background:linear-gradient(160deg,#ffb5ef44,transparent 26%),linear-gradient(145deg,#490e46,#120b1d 60%,#30102b)!important;border-color:#ff8ce8!important;box-shadow:inset 0 1px 1px #fff9,0 0 10px #ff00c344!important}
+body #top-nav,body.mms-minimal #mm-nav,body.mms-minimal #mm-dock{background:linear-gradient(110deg,#081b25f5,#080a12fa 50%,#250b22f5)!important;border-color:#9aabc6!important;box-shadow:inset 0 1px 0 #fff4,0 -2px 15px #00dfff22!important}
+body.mms-minimal #mm-nav{border:1px solid #9aabc6;border-radius:18px;padding:8px;gap:7px}
+body.mms-minimal :is(#mm-panel,#mms-ios-bridge) details,body details{border-color:#53617c!important;background:linear-gradient(140deg,#14202d,#0b0c16 65%,#211021)!important;border-radius:12px}
+body summary{color:#d5efff!important}
+body .moods button{background:linear-gradient(145deg,#103b4d,#0b0c16 55%,#38102e)!important;border-color:#7392ad!important;box-shadow:inset 0 1px 1px #fff7,0 0 8px #00dfff22!important}
+@media(max-width:420px){body header{padding:16px!important}body.mms-minimal #mm-brand.mms-neon-ready{padding:12px 10px!important;border-radius:22px!important}body.mms-minimal #mm-brand strong{font-size:clamp(14px,4vw,18px)!important}body.mms-minimal #minimal-switch{font-size:11px!important;padding:9px 8px!important}body.mms-minimal #mm-nav{gap:5px;padding:6px}body button,body input,body select{max-width:100%}}
+body.mms-minimal #mm-sources button[aria-label="MMS Music Downloader"]:not([hidden]):not(:disabled),body.mms-minimal #mm-nav button[aria-label="Preferiti"]:not([hidden]):not(:disabled),body.mms-minimal #mm-tools button[aria-label="Preferiti"]:not([hidden]):not(:disabled),body.mms-minimal #mm-dock button.mm-play:not([hidden]):not(:disabled){background:linear-gradient(165deg,#ffc6f555,transparent 25%),linear-gradient(145deg,#6a145d,#180a20 60%,#450d3c)!important;border-color:#ff8ce8!important;box-shadow:inset 0 1px 2px #fff9,0 0 6px #ff25d6,0 0 16px #ff00c344!important}
+body.mms-minimal #mm-nav select:not([hidden]):not(:disabled){background:#080d17!important;border-color:#8ba3bc!important;box-shadow:inset 0 1px 1px #fff9,0 0 8px #00dfff33!important}
+body header .hero-copy{background:transparent!important}
+body .creator-signature{background:linear-gradient(115deg,#11303e88,#180d2288)!important;border-color:#94afc6!important;box-shadow:inset 0 1px 0 #fff6,0 0 12px #ff00c333!important}
+@media(prefers-reduced-motion:reduce){body button{transition:none!important}}
