@@ -7,12 +7,24 @@
 .mms-mixer-decks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
 .mms-mixer-deck{min-width:0;padding:14px;border:1px solid #00e5ff;border-radius:16px;background:linear-gradient(145deg,#07374677,#080c14 65%)}
 .mms-mixer-deck:nth-child(2){border-color:#ff63cd;background:linear-gradient(145deg,#53103966,#080c14 65%)}
+.mms-mixer-deck:nth-child(3){border-color:#38ffb1;background:linear-gradient(145deg,#10533c66,#080c14 65%)}
 .mms-mixer-deck h3{margin:0 0 10px}
 .mms-mixer-deck :is(audio,input,select){display:block;width:100%;max-width:100%;box-sizing:border-box}
 .mms-mixer-deck audio{margin:14px 0;min-width:0}
 .mms-mixer-body input[type=range]{width:100%;min-height:32px;accent-color:#00e5ff}
 .mms-mixer-deck:nth-child(2) input[type=range]{accent-color:#ff63cd}
+.mms-mixer-deck:nth-child(3) input[type=range]{accent-color:#38ffb1}
 .mms-mixer-track{overflow-wrap:anywhere;font-size:13px;color:#d2e8ef}
 .mms-mixer-youtube{margin:18px 0;padding:12px;border:1px solid #ffa545;border-radius:12px}
 #mms-mixer-status{color:#d4f7ff}
 @media(max-width:600px){.mms-mixer-decks{grid-template-columns:1fr}.mms-mixer-body{padding:8px 0}}
+@media(min-width:1000px){.mms-mixer-decks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mms-mixer-rec{margin:18px 0;padding:14px;border:1px solid #ff4d7e;border-radius:16px;background:radial-gradient(ellipse at 0 0,#780c303d,transparent 65%),#0b0c16;box-shadow:inset 0 1px 1px #fff4,0 0 14px #ff25542a}
+.mms-rec-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+:root body #mms-rec-start:not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){--neon:255,35,85!important;background:radial-gradient(ellipse at 30% 0,#ffc0d8,transparent 45%),linear-gradient(145deg,#d91048,#4d0826)!important;border-color:#ff5389!important;box-shadow:inset 0 2px 2px #fff9,0 0 9px #ff2555,0 0 22px #ff255566!important;font-weight:800;letter-spacing:.06em}
+#mms-rec-time{font-variant-numeric:tabular-nums;font-weight:750;color:#c9d9e8}
+.mms-is-recording #mms-rec-time{color:#ff7198;text-shadow:0 0 10px #ff2555}
+.mms-is-recording .mms-mixer-rec{border-color:#ff5389;box-shadow:0 0 20px #ff255544}
+#mms-rec-preview{width:100%;margin-top:14px}
+#mms-rec-save{display:inline-block;padding:10px 16px;border:1px solid #38ffb1;border-radius:12px;background:#0b3028;color:#adffe0;text-decoration:none;box-shadow:0 0 12px #38ffb133}
+#mms-mixer [hidden]{display:none!important}
