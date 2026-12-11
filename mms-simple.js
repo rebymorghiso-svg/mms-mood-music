@@ -1,0 +1,73 @@
+/* Shorter listening path; preserve the existing library and playback engines. */
+(()=>{'use strict';
+const by=id=>document.getElementById(id),method=by('method'),player=by('mms-player'),panel=by('mm-panel');
+// Set a default only for new users; never overwrite a working saved method.
+try{
+ if(localStorage.getItem('mms-mood-method')===null){
+  method.value='mms';localStorage.setItem('mms-mood-method',JSON.stringify('mms'));
+  localStorage.setItem('mms-mood-method-v262-explicit','true');
+ }
+}catch{method.value='mms'}
+if(new URL(location.href).searchParams.get('player')==='internal')method.value='mms';
+for(const option of method.options)option.textContent=({mms:'Dentro MMS',https:'Apri nel browser',brave:'Apri in Brave (esterno)'})[option.value]||option.textContent;
+if(typeof isAppleMobile!=='undefined'&&isAppleMobile){
+ const help=document.createElement('details');help.id='mms-brave-help';
+ const summary=document.createElement('summary');summary.textContent='Protezione annunci su iPhone';help.append(summary);
+ const info=document.createElement('p');info.textContent='L’icona web sulla Home non usa le protezioni Brave. Puoi provare MMS dentro Brave con YouTube nel player interno. Il blocco degli annunci dipende da Brave e non è garantito per ogni video.';help.append(info);
+ const data=document.createElement('p');data.textContent='Brave ha un archivio separato. La raccolta attuale resta qui: il backup può trasferire raccolte e preferiti, ma non i file audio/video, che vanno importati dagli originali.';help.append(data);
+ const launch=document.createElement('button');launch.type='button';launch.id='mms-open-in-brave';launch.textContent='Prova MMS in Brave';
+ launch.onclick=()=>{const url=new URL('.',location.href);url.searchParams.set('player','internal');location.href='brave://open-url?url='+encodeURIComponent(url.href)};help.append(launch);
+ const steps=document.createElement('p');steps.textContent='Se la prova funziona: in Comandi Rapidi crea un comando Brave → Apri sito web con l’indirizzo di MMS, poi aggiungilo alla Home. Avvierai MMS in Brave con un tocco.';help.append(steps);
+ method.after(help);
+}
+if(panel){
+ by('mm-meta').before(player);
+ const advanced=document.createElement('details');advanced.id='mms-youtube-options';
+ const summary=document.createElement('summary');summary.textContent='Opzioni YouTube';advanced.append(summary);
+ const options=[by('queue-toggle')?.closest('.actions'),by('queue-shuffle')?.closest('label'),by('queue-repeat')?.closest('label'),by('queue-external'),by('queue-list')?.closest('details')];
+ for(const child of options)if(child)advanced.append(child);
+ player.append(advanced);
+ const sync=()=>panel.classList.toggle('mms-youtube-active',!player.hidden);
+ new MutationObserver(sync).observe(player,{attributes:true,attributeFilter:['hidden']});sync();
+}
+const search=by('search'),searchBox=search.closest('.quick-search');
+const go=[...searchBox.querySelectorAll('button')].find(button=>button.textContent.trim()==='Cerca');
+function selectedSource(event){return (!go?event?.target?.closest('button[data-source]')?.dataset.source:null)||searchBox.querySelector('button[data-source][aria-pressed="true"]')?.dataset.source||'youtube'}
+function updateSearch(){
+ if(!go)return;
+ const source=selectedSource();if(source==='local')return;
+ const parsed=parse(search.value);
+ const internal=method.value==='mms'&&parsed?.id&&['youtube','music'].includes(source);
+ go.textContent=internal?'▶ Ascolta qui':'Cerca su '+({youtube:'YouTube',music:'YT Music',spotify:'Spotify'}[source]||'YouTube')+' ↗';
+ search.placeholder=source==='spotify'?'Artista o titolo su Spotify':'Link YouTube o nome da cercare';
+}
+function directPlay(event){
+ if(method.value!=='mms'||!['youtube','music'].includes(selectedSource(event)))return;
+ if(event.type==='keydown'&&(event.key!=='Enter'||event.target!==search))return;
+ if(event.type==='click'&&(go?event.target.closest('button')!==go:!event.target.closest('button[data-source]')))return;
+ const parsed=parse(search.value);if(!parsed?.id)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ const saved=library.find(song=>song.type!=='local'&&parse(song.url)?.id===parsed.id);
+ queueStart(saved||{id:'mms-preview-'+parsed.id,title:'YouTube · ascolto dal link',url:parsed.url,type:'youtube',mood:current});
+}
+searchBox.addEventListener('click',directPlay,true);searchBox.addEventListener('keydown',directPlay,true);
+search.addEventListener('input',updateSearch);method.addEventListener('change',updateSearch);
+searchBox.querySelectorAll('button[data-source]').forEach(button=>button.addEventListener('click',()=>queueMicrotask(updateSearch)));
+updateSearch();
+// A pasted link is a preview until the user explicitly saves it through the existing form.
+const save=document.createElement('button');save.type='button';save.id='mms-save-playing-link';save.textContent='＋ Salva nella raccolta';
+player.append(save);
+function previewState(){
+ const song=queueActive?queue[queueIndex]:null,unsaved=!!song&&!library.some(item=>item.id===song.id);
+ save.hidden=!unsaved;
+ if(unsaved&&by('mm-fav')){by('mm-fav').disabled=true;by('mm-fav').title='Salva prima il brano nella raccolta'}
+ else if(by('mm-fav'))by('mm-fav').removeAttribute('title');
+}
+save.onclick=()=>{
+ const song=queue[queueIndex];if(!song)return;
+ openFold('discover');by('url').value=song.url;by('title').value='';by('artist').value='';
+ if(typeof lookupMetadata==='function')lookupMetadata();
+ by('smart-save').scrollIntoView({block:'start'});
+};
+new MutationObserver(previewState).observe(by('queue-title'),{childList:true,subtree:true});previewState();
+})();

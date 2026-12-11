@@ -98,3 +98,18 @@ body .creator-signature{background:linear-gradient(115deg,#11303e88,#180d2288)!i
 :root body #mm-volume-row{margin-bottom:16px}
 :root body #mms-mixer{background:linear-gradient(145deg,#0b1c28f5,#080d16fa 55%,#191020f5)!important;border-color:#729cae!important;box-shadow:inset 0 1px 1px #ffffff38,0 8px 24px #0005!important}
 @media(max-width:420px){:root body #mm-meta{padding:10px}:root body #mm-title{font-size:20px!important}:root body #mm-panel::before,:root body:not(.mms-minimal) #mms-player::before{height:440px;background-size:100% 100%,100% auto}}
+/* Video first, then the main controls and the integrated mixer. */
+:root body #mm-panel.mms-youtube-active:not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){padding-top:16px!important}
+:root body #mm-panel.mms-youtube-active #mm-art{display:none!important}
+:root body #mm-panel>#mms-player:not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){padding:10px!important;margin:0 0 12px!important;background:#060911f5!important;box-shadow:none!important;border-color:#416779!important}
+:root body #mm-panel>#mms-player>h2,:root body #mm-panel>#mms-player>#queue-title{display:none!important}
+:root body #mm-panel #mms-player #queue-title{display:none!important}
+#mms-youtube-options{margin:8px 0 0!important;font-size:12px}
+#mms-youtube-options>summary{padding:8px;cursor:pointer}
+#mms-youtube-options .actions{display:flex!important;margin-top:10px}
+:root body #mms-youtube-options label:has(#queue-shuffle),:root body #mms-youtube-options label:has(#queue-repeat){display:block!important}
+:root body #mms-youtube-options #queue-shuffle{display:inline-block!important}
+:root body #mms-youtube-options #queue-repeat{display:block!important}
+#mms-save-playing-link{margin-top:8px}
+:root body #mm-panel #yt-frame{min-height:180px;aspect-ratio:16/9;border-radius:12px}
+:root body #mm-panel #yt-frame iframe{min-height:180px}
