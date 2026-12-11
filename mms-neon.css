@@ -113,3 +113,11 @@ body .creator-signature{background:linear-gradient(115deg,#11303e88,#180d2288)!i
 #mms-save-playing-link{margin-top:8px}
 :root body #mm-panel #yt-frame{min-height:180px;aspect-ratio:16/9;border-radius:12px}
 :root body #mm-panel #yt-frame iframe{min-height:180px}
+#mms-transfer{margin:12px 0;padding:10px;border:1px solid #38d9bd;border-radius:12px;line-height:1.45}
+#mms-transfer>summary{cursor:pointer;padding:9px;font-weight:700}
+#mms-transfer :is(input,button){max-width:100%;box-sizing:border-box}
+#mms-transfer input{display:block;width:100%;margin:8px 0}
+#mms-full-save{display:block;margin:10px 0;padding:12px;border:1px solid #38ffb1;border-radius:10px;color:#b8ffe6;background:#0a3027;text-decoration:none}
+#mms-transfer [hidden]{display:none!important}
+#mms-transfer-status{font-size:13px;overflow-wrap:anywhere;color:#d9f9ee}
+#mms-shortcut-icon{display:block;margin:10px 0;padding:10px;border:1px solid #00e5ff;border-radius:10px;background:#08222c;color:#b8f5ff;text-decoration:none}

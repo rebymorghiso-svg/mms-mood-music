@@ -14,9 +14,9 @@ if(typeof isAppleMobile!=='undefined'&&isAppleMobile){
  const help=document.createElement('details');help.id='mms-brave-help';
  const summary=document.createElement('summary');summary.textContent='Protezione annunci su iPhone';help.append(summary);
  const info=document.createElement('p');info.textContent='L’icona web sulla Home non usa le protezioni Brave. Puoi provare MMS dentro Brave con YouTube nel player interno. Il blocco degli annunci dipende da Brave e non è garantito per ogni video.';help.append(info);
- const data=document.createElement('p');data.textContent='Brave ha un archivio separato. La raccolta attuale resta qui: il backup può trasferire raccolte e preferiti, ma non i file audio/video, che vanno importati dagli originali.';help.append(data);
+ const data=document.createElement('p');data.textContent='Brave ha un archivio separato. La raccolta attuale resta qui: il backup completo qui sotto include anche i file audio/video salvati in MMS.';help.append(data);
  const launch=document.createElement('button');launch.type='button';launch.id='mms-open-in-brave';launch.textContent='Prova MMS in Brave';
- launch.onclick=()=>{const url=new URL('.',location.href);url.searchParams.set('player','internal');location.href='brave://open-url?url='+encodeURIComponent(url.href)};help.append(launch);
+ launch.onclick=()=>{const url=new URL('.',location.href);url.searchParams.set('player','internal');url.searchParams.set('transfer','1');location.href='brave://open-url?url='+encodeURIComponent(url.href)};help.append(launch);
  const steps=document.createElement('p');steps.textContent='Se la prova funziona: in Comandi Rapidi crea un comando Brave → Apri sito web con l’indirizzo di MMS, poi aggiungilo alla Home. Avvierai MMS in Brave con un tocco.';help.append(steps);
  method.after(help);
 }
