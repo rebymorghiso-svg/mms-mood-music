@@ -86,4 +86,15 @@ body .creator-signature{background:linear-gradient(115deg,#11303e88,#180d2288)!i
 :root body :is(#mm-transport,#mm-dock,#mms-player) button:not(:disabled):active:not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){filter:brightness(.9);box-shadow:inset 0 3px 8px #0007,0 0 16px rgba(var(--neon),.8)!important}
 /* Keep the original neon hero as the only brand artwork; retain track covers. */
 :root body header .hero-art.mms-neon-ready>:not(.mms-neon-art){display:none!important}
-:root body #mm-art:is([src="mms-neon-hero.webp"],[src="./mms-neon-hero.webp"]){display:block!important;width:min(100%,360px)!important;height:auto!important;aspect-ratio:1!important;object-fit:contain!important;margin:4px auto 20px!important;background:#05060c!important;border-radius:22px!important;outline:1px solid #aacff1!important;box-shadow:-4px 0 18px #00dfff44,4px 0 18px #ff25d644,0 8px 26px #0008!important}
+:root body #mm-art:is([src="mms-neon-hero.webp"],[src="./mms-neon-hero.webp"]){display:none!important}
+/* Original headphones become part of the player, with a quiet surface for controls. */
+:root body #mm-panel:not(#mms-palette-reserved-a):not(#mms-palette-reserved-b),:root body:not(.mms-minimal) #mms-player:not(#mms-palette-reserved-a):not(#mms-palette-reserved-b){position:relative;isolation:isolate;overflow:hidden;background:#060911!important;padding-top:clamp(130px,25vw,185px)!important;border-color:#7896ac!important}
+:root body #mm-panel::before,:root body:not(.mms-minimal) #mms-player::before{content:'';position:absolute;inset:0 0 auto;height:560px;z-index:-1;pointer-events:none;background-image:linear-gradient(180deg,#0609110d 0%,#06091155 28%,#060911c9 64%,#060911 96%),url('./mms-neon-hero.webp');background-repeat:no-repeat;background-size:100% 100%,min(100%,520px) auto;background-position:center top}
+:root body :is(#mm-meta,#mm-times,#mm-volume-row){position:relative;background:linear-gradient(110deg,#050912ed,#080b14d9);border-radius:12px;padding:10px 12px;color:#f5f9ff;box-sizing:border-box}
+:root body #mm-meta{border:1px solid #b2def52b;margin-top:8px}
+:root body #mm-title{color:#fff!important;line-height:1.25;text-shadow:0 2px 3px #000!important}
+:root body #mm-artist{color:#d5e4ef!important}
+:root body #mm-times{font-variant-numeric:tabular-nums;font-size:12px;padding:7px 12px}
+:root body #mm-volume-row{margin-bottom:16px}
+:root body #mms-mixer{background:linear-gradient(145deg,#0b1c28f5,#080d16fa 55%,#191020f5)!important;border-color:#729cae!important;box-shadow:inset 0 1px 1px #ffffff38,0 8px 24px #0005!important}
+@media(max-width:420px){:root body #mm-meta{padding:10px}:root body #mm-title{font-size:20px!important}:root body #mm-panel::before,:root body:not(.mms-minimal) #mms-player::before{height:440px;background-size:100% 100%,100% auto}}
