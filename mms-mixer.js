@@ -17,28 +17,36 @@ function claim(source){
 window.mmsPlayback={get mixing(){return enabled},claim};
 d.addEventListener('play',e=>{if(e.target instanceof HTMLMediaElement)claim(e.target)},true);
 // The YouTube callback calls this same coordinator, including native iframe Play.
-const box=d.createElement('details');box.id='mms-mixer';
+const box=d.createElement('details');box.id='mms-mixer';box.open=true;
 box.innerHTML=`<summary>Mixer · 3 piste</summary>
  <div class="mms-mixer-body">
- <p>Ascolto normale: un Play mette in pausa le altre sorgenti.</p>
- <label class="mms-mixer-mode"><input id="mms-mixer-enable" type="checkbox"> Attiva Mixer — consenti più brani insieme</label>
+ <label class="mms-mixer-mode"><input id="mms-mixer-enable" type="checkbox"> MIX ON · sovrapponi le piste</label>
  <p id="mms-mixer-status" role="status" aria-live="polite">Mixer spento. Un brano alla volta.</p>
  <div class="mms-mixer-decks"></div>
  <label for="mms-mixer-fade">Dissolvenza A ↔ B</label><input id="mms-mixer-fade" type="range" min="0" max="100" value="50">
- <p class="notice">La pista C ha un volume indipendente dalla dissolvenza A/B.</p>
- <div class="mms-mixer-rec"><strong>Registrazione del mix</strong><p>REC registra le piste locali A, B e C con i volumi del Mixer. L’audio YouTube non viene registrato.</p><div class="mms-rec-actions"><button id="mms-rec-start" type="button">● REC</button><button id="mms-rec-stop" type="button" disabled>■ Stop REC</button><output id="mms-rec-time" aria-label="Durata registrazione">00:00</output></div><p id="mms-rec-status" role="status" aria-live="polite">Pronto a registrare.</p><a id="mms-rec-save" hidden>Salva registrazione</a><audio id="mms-rec-preview" controls hidden preload="metadata"></audio></div>
- <div class="mms-mixer-youtube"><strong>YouTube integrato</strong><p>Avvia un brano dal player MMS. Con Mixer attivo può accompagnare le piste locali.</p><button id="mms-mixer-yt-pause" type="button">Pausa YouTube</button><label for="mms-mixer-yt-volume">Volume YouTube</label><input id="mms-mixer-yt-volume" type="range" min="0" max="100" value="100"></div>
+ <p class="notice">A ↔ B: dissolvenza · C: volume indipendente.</p>
+ <div class="mms-mixer-master"><div class="mms-mixer-rec"><strong>REC · mix locale</strong><p>Registra A + B + C, escluso YouTube.</p><div class="mms-rec-actions"><button id="mms-rec-start" type="button">● REC</button><button id="mms-rec-stop" type="button" disabled>■ Stop REC</button><output id="mms-rec-time" aria-label="Durata registrazione">00:00</output></div><p id="mms-rec-status" role="status" aria-live="polite">Pronto a registrare.</p><a id="mms-rec-save" hidden>Salva registrazione</a><audio id="mms-rec-preview" controls hidden preload="metadata"></audio></div>
+ <div class="mms-mixer-youtube"><strong>YouTube</strong><p>Dal player MMS.</p><button id="mms-mixer-yt-pause" type="button">Pausa YT</button><label for="mms-mixer-yt-volume">Volume YT</label><input id="mms-mixer-yt-volume" type="range" min="0" max="100" value="100"></div></div>
  <button id="mms-mixer-stop" type="button">Ferma tutte le sorgenti</button>
- <p class="notice">Le piste del Mixer non modificano la raccolta. YouTube richiede Internet; app e schede esterne hanno comandi separati.</p>
+ <p class="notice">Raccolta intatta · YouTube solo online, nel player MMS.</p>
  </div>`;
 const decks=[];
 for(const name of ['A','B','C']){
  const card=d.createElement('div');card.className='mms-mixer-deck';
- card.innerHTML=`<h3>Pista ${name}</h3><label for="mms-mixer-library-${name}">Brano scaricato nella raccolta</label><select id="mms-mixer-library-${name}"><option value="">Scegli un brano locale</option></select><label for="mms-mixer-file-${name}">Oppure scegli un file dal dispositivo</label><input id="mms-mixer-file-${name}" type="file" accept="audio/*,video/mp4"><audio id="mms-mixer-audio-${name}" controls preload="metadata"></audio><p class="mms-mixer-track" role="status">Nessun brano caricato</p><label for="mms-mixer-volume-${name}">Volume pista ${name}</label><input id="mms-mixer-volume-${name}" type="range" min="0" max="100" value="80">`;
+ card.innerHTML=`<h3>Pista ${name}</h3><label class="mms-mixer-sr" for="mms-mixer-library-${name}">Brano dalla raccolta per pista ${name}</label><select id="mms-mixer-library-${name}"><option value="">Raccolta…</option></select><label class="mms-mixer-file-button" for="mms-mixer-file-${name}">+ File</label><input class="mms-mixer-file-input" id="mms-mixer-file-${name}" type="file" accept="audio/*,video/mp4"><audio id="mms-mixer-audio-${name}" hidden preload="metadata"></audio><p class="mms-mixer-track" role="status" title="Nessun brano caricato">Nessun brano</p><button class="mms-deck-play" type="button" aria-label="Riproduci pista ${name}" disabled>▶</button><label class="mms-mixer-sr" for="mms-mixer-seek-${name}">Posizione pista ${name}</label><input id="mms-mixer-seek-${name}" class="mms-deck-seek" type="range" min="0" max="100" value="0" disabled><output class="mms-deck-time">0:00</output><div class="mms-fader"><label for="mms-mixer-volume-${name}">VOL</label><input id="mms-mixer-volume-${name}" type="range" min="0" max="100" value="80" aria-label="Volume pista ${name}"><output class="mms-deck-level">80%</output></div>`;
  box.querySelector('.mms-mixer-decks').append(card);
- decks.push({name,card,audio:card.querySelector('audio'),select:card.querySelector('select'),file:card.querySelector('[type=file]'),level:card.querySelector('[type=range]'),status:card.querySelector('.mms-mixer-track'),token:0});
+ decks.push({name,card,audio:card.querySelector('audio'),select:card.querySelector('select'),file:card.querySelector('[type=file]'),level:by('mms-mixer-volume-'+name)||card.querySelector('.mms-fader input'),status:card.querySelector('.mms-mixer-track'),token:0});
 }
-const main=d.querySelector('main');main.insertBefore(box,main.querySelector('.layout'));
+const player=by('mm-panel')||by('mms-player');
+const volumeRow=by('mm-volume-row');
+if(volumeRow)volumeRow.after(box);else player.append(box);
+const openMixer=()=>{
+ if(by('mm-panel'))by('mm-nav').querySelector('button').click();
+ else {player.hidden=false;if(typeof openFold==='function')openFold('mms-player')}
+ box.open=true;box.scrollIntoView({block:'start',behavior:'smooth'});
+};
+const mixerButton=d.createElement('button');mixerButton.type='button';mixerButton.textContent='🎚 Mixer';mixerButton.setAttribute('aria-label','Apri Mixer');mixerButton.onclick=openMixer;
+(by('mm-tools')||by('top-nav')).append(mixerButton);
 const toggle=by('mms-mixer-enable'),status=by('mms-mixer-status'),fade=by('mms-mixer-fade');
 function levels(){
  const x=Number(fade.value)/100;
@@ -47,6 +55,7 @@ function levels(){
   const gain=gains.get(deck.audio);
   if(gain)gain.gain.setTargetAtTime(value,context.currentTime,.015);
   else deck.audio.volume=value;
+  deck.card.querySelector('.mms-deck-level').textContent=deck.level.value+'%';
  });
 }
 function connect(){
@@ -72,7 +81,7 @@ function refreshLibrary(){
  let list=[];try{list=JSON.parse(localStorage.getItem('mms-mood-library-v1')||'[]')}catch{}
  if(!Array.isArray(list))list=[];
  for(const deck of decks){
-  const current=deck.select.value;deck.select.replaceChildren(new Option('Scegli un brano locale',''));
+  const current=deck.select.value;deck.select.replaceChildren(new Option('Raccolta…',''));
   for(const song of list.filter(s=>s.type==='local'&&s.id))deck.select.add(new Option(song.title||'Brano locale',String(song.id)));
   deck.select.value=current;
  }
@@ -80,9 +89,20 @@ function refreshLibrary(){
 function load(deck,blob,title){
  deck.audio.pause();deck.audio.removeAttribute('src');deck.audio.load();
  const previous=urls.get(deck.audio);if(previous)URL.revokeObjectURL(previous);
- const url=URL.createObjectURL(blob);urls.set(deck.audio,url);deck.audio.src=url;deck.status.textContent=title;
+ const url=URL.createObjectURL(blob);urls.set(deck.audio,url);deck.audio.src=url;deck.status.textContent=title;deck.status.title=title;
 }
 for(const deck of decks){
+ const play=deck.card.querySelector('.mms-deck-play'),seek=deck.card.querySelector('.mms-deck-seek'),time=deck.card.querySelector('.mms-deck-time');
+ function update(){
+  const duration=deck.audio.duration,position=deck.audio.currentTime||0;
+  play.disabled=!deck.audio.getAttribute('src');play.textContent=deck.audio.paused?'▶':'Ⅱ';play.setAttribute('aria-label',(deck.audio.paused?'Riproduci':'Pausa')+' pista '+deck.name);
+  seek.disabled=!(Number.isFinite(duration)&&duration>0);if(d.activeElement!==seek)seek.value=seek.disabled?'0':String(position/duration*100);
+  time.textContent=Math.floor(position/60)+':'+String(Math.floor(position%60)).padStart(2,'0');
+ }
+ play.onclick=()=>{if(deck.audio.paused)deck.audio.play().catch(()=>{deck.status.textContent='Premi Play o scegli un altro file.'});else deck.audio.pause()};
+ seek.oninput=()=>{if(Number.isFinite(deck.audio.duration))deck.audio.currentTime=Number(seek.value)/100*deck.audio.duration};
+ for(const event of ['play','pause','ended','loadedmetadata','emptied','timeupdate','durationchange'])deck.audio.addEventListener(event,update);
+ deck.select.addEventListener('focus',refreshLibrary);
  deck.level.addEventListener('input',levels);
  deck.audio.addEventListener('play',connect);
  deck.audio.addEventListener('error',()=>{deck.status.textContent='File non riproducibile su questo dispositivo. Scegli un altro file.'});

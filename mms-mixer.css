@@ -28,3 +28,38 @@
 #mms-rec-preview{width:100%;margin-top:14px}
 #mms-rec-save{display:inline-block;padding:10px 16px;border:1px solid #38ffb1;border-radius:12px;background:#0b3028;color:#adffe0;text-decoration:none;box-shadow:0 0 12px #38ffb133}
 #mms-mixer [hidden]{display:none!important}
+/* A horizontal console inside the player, with all three channels in view. */
+#mms-mixer{margin:16px 0;scroll-margin-top:16px;padding:10px;box-sizing:border-box;min-width:0}
+#mms-mixer>summary{padding:9px 10px}
+.mms-mixer-body{padding:5px 0;font-size:13px;line-height:1.35}
+.mms-mixer-body p{margin:7px 0}
+.mms-mixer-mode{margin:5px 0!important;padding:8px;font-size:12px}
+.mms-mixer-decks{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.mms-mixer-deck{--channel:#00e5ff;--channel-rgb:0,229,255;position:relative;display:flex;flex-direction:column;align-items:stretch;padding:10px;overflow:hidden;background:linear-gradient(180deg,#0d324077,#070b12 55%);box-shadow:inset 0 1px 1px #fff5,0 0 12px #00dfff1a}
+.mms-mixer-deck:nth-child(2){--channel:#ff63cd;--channel-rgb:255,99,205}
+.mms-mixer-deck:nth-child(3){--channel:#38ffb1;--channel-rgb:56,255,177}
+:root body #mms-mixer .mms-mixer-deck :is(button,select){--neon:var(--channel-rgb)!important}
+.mms-mixer-deck h3{text-align:center;font-size:16px;margin:0 0 8px}
+.mms-mixer-deck select{min-width:0;width:100%;text-overflow:ellipsis;font-size:12px;padding:7px 3px!important;min-height:34px;margin:0!important}
+.mms-mixer-body .mms-mixer-file-button{display:block;text-align:center;padding:7px 2px;margin:7px 0 0;border:1px solid var(--channel);border-radius:8px;color:#edffff;background:#0a1a22;cursor:pointer;font-size:12px}
+.mms-mixer-file-input,.mms-mixer-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0!important}
+.mms-mixer-deck:focus-within{outline:1px solid var(--channel);outline-offset:2px}
+.mms-mixer-track{min-height:30px;font-size:11px;line-height:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;margin:8px 0!important}
+.mms-mixer-deck .mms-deck-play{width:44px!important;height:40px;padding:0!important;align-self:center;font-size:20px!important;margin:0 0 5px}
+.mms-mixer-deck .mms-deck-seek{min-height:24px;width:100%;padding:0!important;margin:0}
+.mms-deck-time{text-align:center;font-size:11px;font-variant-numeric:tabular-nums;color:#c5dbe8}
+.mms-fader{display:flex;flex-direction:column;align-items:center;margin-top:8px;border-top:1px solid #ffffff20;padding-top:7px;background:repeating-linear-gradient(0deg,transparent 0 17px,#ffffff0c 18px 19px);border-radius:7px}
+.mms-mixer-body .mms-fader label{margin:0 0 3px;font-size:10px;letter-spacing:.13em;color:var(--channel)}
+#mms-mixer .mms-fader input[type=range]{writing-mode:vertical-lr;direction:rtl;width:34px!important;height:100px!important;min-height:100px;max-width:34px;align-self:center;padding:0!important;accent-color:var(--channel)!important}
+.mms-deck-level{font-size:11px;font-variant-numeric:tabular-nums;color:var(--channel);margin-top:4px}
+.mms-mixer-master{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;margin:12px 0}
+.mms-mixer-rec,.mms-mixer-youtube{margin:0;padding:10px;min-width:0;font-size:12px}
+.mms-mixer-rec>p,.mms-mixer-youtube>p{font-size:11px}
+.mms-rec-actions{gap:7px}
+.mms-rec-actions button,.mms-mixer-youtube button{padding:9px 7px!important;font-size:11px!important;min-height:36px}
+#mms-rec-time{font-size:12px}
+#mms-rec-save{padding:8px;font-size:11px}
+#mms-rec-preview{min-width:0}
+.mms-mixer-body>.notice{font-size:11px}
+#mms-mixer-stop{width:100%;font-size:12px!important}
+@media(max-width:420px){#mms-mixer{padding:7px;border-radius:14px}.mms-mixer-decks{gap:6px}.mms-mixer-deck{padding:7px 5px;border-radius:12px}.mms-mixer-deck h3{font-size:13px}.mms-mixer-deck select{font-size:10px!important}.mms-mixer-master{gap:6px}.mms-mixer-rec,.mms-mixer-youtube{padding:8px 6px}.mms-mixer-body{font-size:12px}}
