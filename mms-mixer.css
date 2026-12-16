@@ -72,4 +72,53 @@
 #mms-medley-tracks{display:flex;gap:16px;flex-wrap:wrap;border:1px solid #45e8b344;border-radius:8px;margin:8px 0;padding:8px}
 #mms-medley-tracks label{display:flex;align-items:center;gap:5px;margin:0}
 #mms-medley-tracks input{width:auto;accent-color:#38ffb1}
+.mms-mixer-view-tools{display:flex;justify-content:flex-end;margin-bottom:8px}
+.mms-mixer-view-tools button{min-height:40px;font-size:12px!important;padding:8px 12px!important}
+.mms-focus-short-label{display:none}
+/* Optional full-viewport mixer; no zoom, DOM moves or changes to audio state. */
+:root body.mms-mixer-focused :is(#mm-dock,#bottom-nav,#mms-academy-open,#quick-menu,#mms-return-import){visibility:hidden!important;pointer-events:none!important}
+:root body.mms-mixer-focused :is(#mm-panel,#mms-player){z-index:100000!important;overflow:visible!important}
+:root body #mms-mixer.mms-mixer-focus{position:fixed!important;top:var(--mms-focus-top,0px)!important;left:var(--mms-focus-left,0px)!important;width:var(--mms-focus-width,100vw)!important;height:var(--mms-focus-height,100dvh)!important;max-width:none!important;max-height:none!important;margin:0!important;padding:max(6px,var(--mms-focus-safe-top,env(safe-area-inset-top))) 10px max(6px,var(--mms-focus-safe-bottom,env(safe-area-inset-bottom)))!important;border-radius:14px!important;box-sizing:border-box!important;z-index:100001!important;overflow:auto!important;overscroll-behavior:contain;background:linear-gradient(135deg,#0b2230,#060a12 52%,#211023)!important;scroll-behavior:auto}
+.mms-mixer-focus>summary{width:calc(100% - 146px);padding:4px 8px!important;min-height:38px;line-height:30px;font-size:13px;box-sizing:border-box}
+.mms-mixer-focus .mms-mixer-body{padding:0;font-size:12px;line-height:1.25}
+.mms-mixer-focus .mms-mixer-view-tools{position:fixed;top:calc(var(--mms-focus-top,0px) + max(6px,var(--mms-focus-safe-top,env(safe-area-inset-top))));left:calc(var(--mms-focus-left,0px) + var(--mms-focus-width,100vw) - 152px);z-index:3;justify-content:stretch;width:140px;height:38px;background:#080e18;margin:0;padding:0}
+.mms-mixer-focus .mms-mixer-view-tools button{width:100%;min-height:38px}
+.mms-mixer-focus .mms-mixer-mode{float:left;width:53%;padding:5px 8px!important;margin:4px 0!important;min-height:28px;box-sizing:border-box}
+.mms-mixer-focus #mms-mixer-status{margin:4px 0 4px 55%;min-height:36px;display:flex;align-items:center;font-size:11px}
+.mms-mixer-focus .mms-mixer-decks{clear:both;gap:7px;margin:6px 0}
+.mms-mixer-focus .mms-mixer-deck{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:3px;padding:6px}
+.mms-mixer-focus .mms-mixer-deck h3{grid-column:1/-1;font-size:13px;margin:0 0 3px}
+.mms-mixer-focus .mms-mixer-deck select{grid-column:1;min-height:36px;font-size:11px!important;padding:5px 2px!important}
+.mms-mixer-focus .mms-mixer-file-button{grid-column:2;margin:0!important;display:flex;align-items:center;justify-content:center;padding:3px!important;font-size:11px}
+.mms-mixer-focus .mms-mixer-track{grid-column:1/-1;min-height:26px;height:26px;margin:3px 0!important;font-size:11px;line-height:13px}
+.mms-mixer-focus .mms-deck-play{grid-column:1/-1;justify-self:center;min-height:40px;height:40px;margin:2px 0!important}
+.mms-mixer-focus .mms-deck-seek{grid-column:1/-1;min-height:22px!important}
+.mms-mixer-focus .mms-deck-time{grid-column:1/-1;font-size:10px}
+.mms-mixer-focus .mms-fader{grid-column:1/-1;margin-top:3px;padding-top:3px}
+#mms-mixer.mms-mixer-focus .mms-fader input[type=range]{height:44px!important;min-height:44px!important;width:36px!important;max-width:36px}
+.mms-mixer-focus .mms-deck-level{margin-top:2px;font-size:11px}
+.mms-mixer-focus .mms-medley{position:relative;margin:5px 0;padding:7px}
+.mms-mixer-focus .mms-medley>.mms-rec-actions{width:calc(100% - 82px);gap:5px;margin:0}
+.mms-mixer-focus .mms-medley button{min-height:36px;padding:7px 10px!important}
+.mms-mixer-focus .mms-medley>details{margin-top:0!important}
+.mms-mixer-focus .mms-medley summary{position:absolute;top:7px;right:7px;width:74px;min-height:36px;line-height:24px;box-sizing:border-box;text-align:center;padding:5px!important;display:flex;align-items:center;justify-content:center;list-style:none}
+.mms-mixer-focus .mms-focus-long-label{display:none}
+.mms-mixer-focus .mms-focus-short-label{display:inline}
+.mms-mixer-focus .mms-medley>details[open]{margin-top:8px!important}
+.mms-mixer-focus #mms-medley-status{font-size:11px;line-height:13px;margin:4px 0 0}
+.mms-mixer-focus .mms-mixer-body>label[for="mms-mixer-fade"]{margin:5px 0 0;font-size:11px}
+.mms-mixer-focus #mms-mixer-fade{min-height:28px;margin:0}
+.mms-mixer-focus .mms-mixer-body>.notice,.mms-mixer-focus .mms-mixer-rec>p:not([id]),.mms-mixer-focus .mms-mixer-youtube>p{display:none}
+.mms-mixer-focus .mms-mixer-master{gap:7px;margin:3px 0}
+.mms-mixer-focus .mms-mixer-rec,.mms-mixer-focus .mms-mixer-youtube{position:relative;padding:7px;font-size:12px}
+.mms-mixer-focus #mms-rec-time{position:absolute;top:7px;right:7px;font-size:11px}
+.mms-mixer-focus .mms-rec-actions{gap:6px;margin-top:4px}
+.mms-mixer-focus .mms-rec-actions button,.mms-mixer-focus .mms-mixer-youtube button{min-height:36px;padding:7px!important;font-size:11px!important}
+.mms-mixer-focus #mms-rec-status{font-size:11px;line-height:13px;margin:4px 0}
+.mms-mixer-focus .mms-mixer-youtube label{font-size:11px;margin:5px 0 0}
+.mms-mixer-focus #mms-mixer-yt-volume{min-height:26px;margin:0}
+.mms-mixer-focus #mms-mixer-stop{min-height:36px;margin:4px 0 0;padding:7px!important}
+@media(max-height:740px){#mms-mixer.mms-mixer-focus .mms-fader input[type=range]{height:44px!important;min-height:44px!important}.mms-mixer-focus .mms-mixer-decks{margin:4px 0}.mms-mixer-focus .mms-mixer-track{min-height:24px;height:24px}}
 @media(max-width:420px){#mms-mixer{padding:7px;border-radius:14px}.mms-mixer-decks{gap:6px}.mms-mixer-deck{padding:7px 5px;border-radius:12px}.mms-mixer-deck h3{font-size:13px}.mms-mixer-deck select{font-size:10px!important}.mms-mixer-master{gap:6px}.mms-mixer-rec,.mms-mixer-youtube{padding:8px 6px}.mms-mixer-body{font-size:12px}}
+
+.mms-mixer-focus .mms-medley summary::-webkit-details-marker{display:none}

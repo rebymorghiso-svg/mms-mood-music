@@ -53,6 +53,43 @@ const openMixer=()=>{
 };
 const mixerButton=d.createElement('button');mixerButton.type='button';mixerButton.textContent='🎚 Mixer';mixerButton.setAttribute('aria-label','Apri Mixer');mixerButton.onclick=openMixer;
 (by('mm-tools')||by('top-nav')).append(mixerButton);
+// Expand the existing DOM in place: moving media elements can interrupt playback on iOS.
+const viewTools=d.createElement('div');viewTools.className='mms-mixer-view-tools';
+const medleySummary=box.querySelector('.mms-medley>details>summary');
+medleySummary.innerHTML='<span class="mms-focus-long-label">Durata e transizioni</span><span class="mms-focus-short-label">Opzioni</span>';
+const viewButton=d.createElement('button');viewButton.type='button';viewButton.id='mms-mixer-expand';viewButton.textContent='⤢ Espandi Mixer';viewButton.setAttribute('aria-expanded','false');viewButton.setAttribute('aria-controls','mms-mixer');viewTools.append(viewButton);
+box.querySelector('.mms-mixer-body').prepend(viewTools);
+let focusedMixer=null,viewportFrame=0;
+function fitMixer(){
+ if(!focusedMixer)return;
+ const viewport=window.visualViewport,values={'--mms-focus-height':Math.round(viewport?.height||innerHeight)+'px','--mms-focus-width':Math.round(viewport?.width||innerWidth)+'px','--mms-focus-top':Math.round(viewport?.offsetTop||0)+'px','--mms-focus-left':Math.round(viewport?.offsetLeft||0)+'px'};
+ for(const [key,value]of Object.entries(values))if(box.style.getPropertyValue(key)!==value)box.style.setProperty(key,value);
+}
+function resizeMixer(){if(focusedMixer&&!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;fitMixer()})}
+function mixerView(expand){
+ if(expand){
+  if(focusedMixer)return;
+  focusedMixer={x:scrollX,y:scrollY,active:d.activeElement,htmlOverflow:d.documentElement.style.overflow,bodyOverflow:d.body.style.overflow};
+  box.open=true;box.classList.add('mms-mixer-focus');d.body.classList.add('mms-mixer-focused');d.documentElement.style.overflow='hidden';d.body.style.overflow='hidden';fitMixer();box.scrollTop=0;
+  viewButton.textContent='⤡ Torna al player';viewButton.setAttribute('aria-expanded','true');viewButton.focus({preventScroll:true});
+ }else if(focusedMixer){
+  const previous=focusedMixer;focusedMixer=null;cancelAnimationFrame(viewportFrame);viewportFrame=0;
+  box.classList.remove('mms-mixer-focus');d.body.classList.remove('mms-mixer-focused');d.documentElement.style.overflow=previous.htmlOverflow;d.body.style.overflow=previous.bodyOverflow;
+  for(const key of ['--mms-focus-height','--mms-focus-width','--mms-focus-top','--mms-focus-left'])box.style.removeProperty(key);
+  viewButton.textContent='⤢ Espandi Mixer';viewButton.setAttribute('aria-expanded','false');previous.active?.focus?.({preventScroll:true});window.scrollTo(previous.x,previous.y);
+ }
+}
+viewButton.onclick=()=>mixerView(!focusedMixer);
+box.querySelector('summary').addEventListener('click',event=>{if(focusedMixer)event.preventDefault()});
+box.addEventListener('keydown',event=>{
+ if(!focusedMixer)return;
+ if(event.key==='Escape'){event.preventDefault();mixerView(false)}
+ else if(event.key==='Tab'){
+  const items=[...box.querySelectorAll('button,input,select,a[href],summary,[tabindex]')].filter(element=>!element.disabled&&element.tabIndex>=0&&element.getClientRects().length&&getComputedStyle(element).visibility!=='hidden');
+  const first=items[0],last=items[items.length-1];if(event.shiftKey&&d.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&d.activeElement===last){event.preventDefault();first?.focus()}
+ }
+});
+window.addEventListener('resize',resizeMixer);window.visualViewport?.addEventListener('resize',resizeMixer);window.visualViewport?.addEventListener('scroll',resizeMixer);
 const toggle=by('mms-mixer-enable'),status=by('mms-mixer-status'),fade=by('mms-mixer-fade');
 function levels(){
  const x=Number(fade.value)/100;
