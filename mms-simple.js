@@ -2,10 +2,25 @@
 (()=>{'use strict';
 const by=id=>document.getElementById(id),method=by('method'),player=by('mms-player'),panel=by('mm-panel');
 // Rebuild file-backed IDB blobs for iOS media; never rewrite the saved original.
-window.mmsPrepareMedia=async file=>{
+window.mmsAudioOnlyMp4=async(file,buffer=null)=>{
+ const bytes=new Uint8Array(buffer||await file.arrayBuffer()),view=new DataView(bytes.buffer);
+ const type=p=>String.fromCharCode(...bytes.subarray(p,p+4));
+ const write=(p,s)=>[...s].forEach((c,i)=>bytes[p+i]=c.charCodeAt(0));
+ function boxes(start,end){const result=[];for(let p=start;p+8<=end&&result.length<10000;){let size=view.getUint32(p),head=8;if(size===1){if(p+16>end)throw Error('Contenitore MP4 incompleto.');size=view.getUint32(p+8)*4294967296+view.getUint32(p+12);head=16}else if(!size)size=end-p;if(!Number.isSafeInteger(size)||size<head||p+size>end)throw Error('Contenitore MP4 non valido.');result.push({p,end:p+size,head,type:type(p+4)});p+=size}return result}
+ const top=boxes(0,bytes.length),movie=top.find(b=>b.type==='moov');if(!movie)throw Error('Traccia audio MP4 non disponibile.');
+ const children=b=>boxes(b.p+b.head,b.end),tracks=children(movie).filter(b=>b.type==='trak');let audio=0;
+ for(const track of tracks){const mdia=children(track).find(b=>b.type==='mdia'),handler=mdia&&children(mdia).find(b=>b.type==='hdlr');if(handler&&handler.p+handler.head+12<=handler.end&&type(handler.p+handler.head+8)==='soun')audio++;else write(track.p+4,'free')}
+ if(!audio)throw Error('Questo MP4 non contiene una traccia audio utilizzabile.');
+ const ftyp=top.find(b=>b.type==='ftyp');if(ftyp&&ftyp.p+ftyp.head+4<=ftyp.end)write(ftyp.p+ftyp.head,'M4A ');
+ // Cover artwork is not needed by the audio decoder. Keep box lengths and chunk offsets unchanged.
+ for(const udta of children(movie).filter(b=>b.type==='udta'))for(const meta of children(udta).filter(b=>b.type==='meta'))for(const ilst of boxes(meta.p+meta.head+4,meta.end).filter(b=>b.type==='ilst'))for(const cover of children(ilst).filter(b=>b.type==='covr'))write(cover.p+4,'free');
+ return new Blob([bytes],{type:'audio/mp4'});
+};
+window.mmsPrepareMedia=async(file,audioOnly=false)=>{
  const apple=typeof isAppleMobile!=='undefined'&&isAppleMobile;
  const data=await (apple?file:file.slice(0,64)).arrayBuffer(),a=new Uint8Array(data);
  const tag=(p,n)=>String.fromCharCode(...a.subarray(p,p+n));let type=file.type;
+ if(audioOnly&&tag(4,4)==='ftyp')return window.mmsAudioOnlyMp4(file,apple?data:null);
  if(tag(0,3)==='ID3'||(a[0]===255&&(a[1]&224)===224&&(a[1]&6)!==0))type='audio/mpeg';
  else if(tag(0,4)==='RIFF'&&tag(8,4)==='WAVE')type='audio/wav';
  else if(tag(4,4)==='ftyp')type=await mmsMp4TrackKind(file)==='video'?'video/mp4':'audio/mp4';

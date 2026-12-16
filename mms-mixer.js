@@ -137,7 +137,7 @@ async function load(deck,blob,title){
  const previous=urls.get(deck.audio);if(previous)URL.revokeObjectURL(previous);
  deck.status.textContent='Preparazione del file…';
  try{
-  const ready=window.mmsPrepareMedia?await window.mmsPrepareMedia(blob):blob;
+  const ready=window.mmsPrepareMedia?await window.mmsPrepareMedia(blob,true):blob;
   if(token!==deck.token)return;
   const url=URL.createObjectURL(ready);urls.set(deck.audio,url);deck.audio.src=url;deck.status.textContent=title;deck.status.title=title;
  }catch(error){if(token===deck.token){deck.status.textContent=error.message||'Impossibile leggere il file salvato.';deck.status.title=deck.status.textContent}}
