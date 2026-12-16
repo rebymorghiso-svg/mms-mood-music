@@ -62,4 +62,14 @@
 #mms-rec-preview{min-width:0}
 .mms-mixer-body>.notice{font-size:11px}
 #mms-mixer-stop{width:100%;font-size:12px!important}
+.mms-medley{margin:12px 0;padding:10px;border:1px solid #45e8b3;border-radius:12px;background:linear-gradient(120deg,#09372e88,#0b1020);box-shadow:0 0 12px #38ffb122}
+.mms-medley>details{margin-top:8px;font-size:12px}
+.mms-medley summary{padding:7px;cursor:pointer}
+.mms-medley select{width:100%;min-width:0}
+#mms-medley-status{font-size:12px;line-height:1.4;margin:8px 0 0}
+.mms-medley button{font-size:12px!important;padding:10px!important}
+:root body #mms-medley-start{--neon:56,255,177!important}
+#mms-medley-tracks{display:flex;gap:16px;flex-wrap:wrap;border:1px solid #45e8b344;border-radius:8px;margin:8px 0;padding:8px}
+#mms-medley-tracks label{display:flex;align-items:center;gap:5px;margin:0}
+#mms-medley-tracks input{width:auto;accent-color:#38ffb1}
 @media(max-width:420px){#mms-mixer{padding:7px;border-radius:14px}.mms-mixer-decks{gap:6px}.mms-mixer-deck{padding:7px 5px;border-radius:12px}.mms-mixer-deck h3{font-size:13px}.mms-mixer-deck select{font-size:10px!important}.mms-mixer-master{gap:6px}.mms-mixer-rec,.mms-mixer-youtube{padding:8px 6px}.mms-mixer-body{font-size:12px}}

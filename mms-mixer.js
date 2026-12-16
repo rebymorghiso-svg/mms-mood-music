@@ -3,6 +3,7 @@
 const d=document,by=id=>d.getElementById(id);
 let enabled=false,last=null,context=null;
 let recordBus=null,recorder=null,recordURL=null,recordTimer=null,recordStarted=0;
+let autoMedley=null,medleyTimer=null;
 const gains=new Map(),urls=new Map();
 const youtube=()=>typeof yt!=='undefined'?yt:null;
 const media=()=>[...d.querySelectorAll('audio,video')];
@@ -11,6 +12,7 @@ function pauseOthers(source){
  if(source!=='youtube')try{youtube()?.pauseVideo()}catch{}
 }
 function claim(source){
+ if(autoMedley&&!autoMedley.tracks.some(track=>track.deck.audio===source))finishMedley('Medley fermato: hai avviato un’altra sorgente.');
  last=source;if(!enabled)pauseOthers(source);
  else if(source==='youtube')try{youtube()?.setVolume(Number(by('mms-mixer-yt-volume').value))}catch{}
 }
@@ -23,6 +25,10 @@ box.innerHTML=`<summary>Mixer · 3 piste</summary>
  <label class="mms-mixer-mode"><input id="mms-mixer-enable" type="checkbox"> MIX ON · sovrapponi le piste</label>
  <p id="mms-mixer-status" role="status" aria-live="polite">Mixer spento. Un brano alla volta.</p>
  <div class="mms-mixer-decks"></div>
+ <div class="mms-medley"><div class="mms-rec-actions"><button id="mms-medley-start" type="button">▶ Medley automatico</button><button id="mms-medley-stop" type="button" disabled>■ Ferma medley</button></div>
+ <details><summary>Durata e transizioni</summary><fieldset id="mms-medley-tracks"><legend>Piste incluse</legend><label><input id="mms-medley-use-A" type="checkbox" checked> A</label><label><input id="mms-medley-use-B" type="checkbox" checked> B</label><label><input id="mms-medley-use-C" type="checkbox" checked> C</label></fieldset>
+ <label for="mms-medley-length">Durata per brano</label><select id="mms-medley-length"><option value="30">30 secondi</option><option value="45" selected>45 secondi</option><option value="60">60 secondi</option><option value="0">Brani interi</option></select><label for="mms-medley-fade">Sovrapposizione tra i brani</label><select id="mms-medley-fade"><option value="3">3 secondi</option><option value="5" selected>5 secondi</option><option value="8">8 secondi</option></select>
+ <p class="notice">Gli estratti partono dalla posizione scelta nelle piste; Brani interi parte dall’inizio. Per il medley in diretta mantieni MMS in primo piano. Con REC puoi salvarlo come un unico brano.</p></details><p id="mms-medley-status" role="status" aria-live="polite">Carica 2 o 3 file nelle piste, poi avvia il medley A → B → C. Puoi usare REC per salvarlo.</p></div>
  <label for="mms-mixer-fade">Dissolvenza A ↔ B</label><input id="mms-mixer-fade" type="range" min="0" max="100" value="50">
  <p class="notice">A ↔ B: dissolvenza · C: volume indipendente.</p>
  <div class="mms-mixer-master"><div class="mms-mixer-rec"><strong>REC · mix locale</strong><p>Registra A + B + C, escluso YouTube.</p><div class="mms-rec-actions"><button id="mms-rec-start" type="button">● REC</button><button id="mms-rec-stop" type="button" disabled>■ Stop REC</button><output id="mms-rec-time" aria-label="Durata registrazione">00:00</output></div><p id="mms-rec-status" role="status" aria-live="polite">Pronto a registrare.</p><a id="mms-rec-save" hidden>Salva registrazione</a><audio id="mms-rec-preview" controls hidden preload="metadata"></audio></div>
@@ -51,9 +57,9 @@ const toggle=by('mms-mixer-enable'),status=by('mms-mixer-status'),fade=by('mms-m
 function levels(){
  const x=Number(fade.value)/100;
  decks.forEach((deck,i)=>{
-  const value=Number(deck.level.value)/100*(i===0?Math.min(1,2*(1-x)):i===1?Math.min(1,2*x):1);
+  const value=Number(deck.level.value)/100*(autoMedley?.fading?0:autoMedley?.weights.get(deck)??(autoMedley?0:i===0?Math.min(1,2*(1-x)):i===1?Math.min(1,2*x):1));
   const gain=gains.get(deck.audio);
-  if(gain)gain.gain.setTargetAtTime(value,context.currentTime,.015);
+  if(gain&&!autoMedley?.fading)gain.gain.setTargetAtTime(value,context.currentTime,.015);
   else deck.audio.volume=value;
   deck.card.querySelector('.mms-deck-level').textContent=deck.level.value+'%';
  });
@@ -71,6 +77,7 @@ function connect(){
  }catch{status.textContent='Usa i controlli volume del dispositivo se il browser non consente la dissolvenza.';return false}
 }
 toggle.addEventListener('change',()=>{
+ if(autoMedley){const chosen=toggle.checked;finishMedley('Medley fermato.');toggle.checked=chosen}
  enabled=toggle.checked;
  box.querySelector('summary').textContent=enabled?'Mixer attivo · 3 piste':'Mixer · 3 piste';
  if(enabled){connect();status.textContent='Mixer attivo. Puoi avviare più piste e YouTube insieme.'}
@@ -87,6 +94,7 @@ function refreshLibrary(){
  }
 }
 function load(deck,blob,title){
+ if(autoMedley)finishMedley('Medley fermato: selezione dei brani cambiata.');
  deck.audio.pause();deck.audio.removeAttribute('src');deck.audio.load();
  const previous=urls.get(deck.audio);if(previous)URL.revokeObjectURL(previous);
  const url=URL.createObjectURL(blob);urls.set(deck.audio,url);deck.audio.src=url;deck.status.textContent=title;deck.status.title=title;
@@ -95,8 +103,8 @@ for(const deck of decks){
  const play=deck.card.querySelector('.mms-deck-play'),seek=deck.card.querySelector('.mms-deck-seek'),time=deck.card.querySelector('.mms-deck-time');
  function update(){
   const duration=deck.audio.duration,position=deck.audio.currentTime||0;
-  play.disabled=!deck.audio.getAttribute('src');play.textContent=deck.audio.paused?'▶':'Ⅱ';play.setAttribute('aria-label',(deck.audio.paused?'Riproduci':'Pausa')+' pista '+deck.name);
-  seek.disabled=!(Number.isFinite(duration)&&duration>0);if(d.activeElement!==seek)seek.value=seek.disabled?'0':String(position/duration*100);
+  play.disabled=!!autoMedley||!deck.audio.getAttribute('src');play.textContent=deck.audio.paused?'▶':'Ⅱ';play.setAttribute('aria-label',(deck.audio.paused?'Riproduci':'Pausa')+' pista '+deck.name);
+  const timed=Number.isFinite(duration)&&duration>0;seek.disabled=!!autoMedley||!timed;if(d.activeElement!==seek)seek.value=timed?String(position/duration*100):'0';
   time.textContent=Math.floor(position/60)+':'+String(Math.floor(position%60)).padStart(2,'0');
  }
  play.onclick=()=>{if(deck.audio.paused)deck.audio.play().catch(()=>{deck.status.textContent='Premi Play o scegli un altro file.'});else deck.audio.pause()};
@@ -124,6 +132,7 @@ box.addEventListener('toggle',()=>{if(box.open)refreshLibrary()});
 by('mms-mixer-yt-pause').onclick=()=>{try{youtube()?.pauseVideo()}catch{}};
 by('mms-mixer-yt-volume').oninput=e=>{try{youtube()?.setVolume(Number(e.target.value))}catch{}};
 by('mms-mixer-stop').onclick=()=>{
+ if(autoMedley)finishMedley('Medley fermato.');
  media().forEach(el=>el.pause());try{youtube()?.pauseVideo()}catch{}
  if(recorder&&recorder.state!=='inactive')recorder.stop();
  last=null;status.textContent=enabled?'Tutte le sorgenti in pausa. Mixer ancora attivo.':'Tutte le sorgenti in pausa. Mixer spento.';
@@ -162,5 +171,88 @@ recStart.onclick=async()=>{
  }catch(error){recorder=null;recUI(false);recStatus.textContent=error.message||'Impossibile avviare la registrazione.'}
 };
 recStop.onclick=()=>{if(recorder&&recorder.state!=='inactive'){recStop.disabled=true;recStatus.textContent='Preparazione della registrazione…';recorder.stop()}};
+const medleyStart=by('mms-medley-start'),medleyStop=by('mms-medley-stop'),medleyStatus=by('mms-medley-status');
+function finishMedley(message){
+ const state=autoMedley;if(!state)return;autoMedley=null;
+ clearTimeout(medleyTimer);medleyTimer=null;
+ for(const track of state.tracks){track.deck.audio.pause();const gain=gains.get(track.deck.audio);if(gain){gain.gain.cancelScheduledValues(0);gain.gain.setValueAtTime(0,context.currentTime)}}
+ for(const [element,disabled]of state.controls)element.disabled=disabled;
+ for(const track of state.tracks)track.deck.audio.dispatchEvent(new Event('timeupdate'));
+ enabled=state.previousMix;toggle.checked=enabled;box.querySelector('summary').textContent=enabled?'Mixer attivo · 3 piste':'Mixer · 3 piste';
+ medleyStart.disabled=false;medleyStop.disabled=true;levels();
+ medleyStatus.textContent=message;
+}
+function curve(out,volume){const values=new Float32Array(64);for(let i=0;i<values.length;i++)values[i]=volume*(out?Math.cos(i/(values.length-1)*Math.PI/2):Math.sin(i/(values.length-1)*Math.PI/2));return values}
+async function medleyNext(state){
+ if(state.busy||autoMedley!==state)return;
+ const outgoing=state.tracks[state.index],incoming=state.tracks[state.index+1];
+ if(!incoming){finishMedley('Medley terminato. Se REC è attivo, premi Stop REC per salvare.');return}
+ state.busy=true;
+ try{
+  incoming.deck.audio.currentTime=incoming.start;await incoming.deck.audio.play();
+  if(autoMedley!==state){incoming.deck.audio.pause();return}
+  const seconds=Math.max(.05,Math.min(state.fade,outgoing.length/3,incoming.length/3,Math.max(.05,outgoing.end-outgoing.deck.audio.currentTime))),now=context.currentTime;
+  state.fading={until:now+seconds,incoming};
+  for(const [track,out]of [[outgoing,true],[incoming,false]]){
+   const param=gains.get(track.deck.audio).gain,volume=Number(track.deck.level.value)/100*.7;
+   param.cancelScheduledValues(0);param.setValueAtTime(out?volume:0,now);param.setValueCurveAtTime(curve(out,volume),now,seconds);
+  }
+ }catch{if(autoMedley===state)finishMedley('Il dispositivo ha interrotto l’avvio della pista successiva. Premi Medley per riprovare.')}
+ finally{state.busy=false}
+}
+function medleyTick(state){
+ if(autoMedley!==state)return;
+ const current=state.tracks[state.index];
+ if(context.state!=='running'){finishMedley('Medley interrotto dal dispositivo. Riapri MMS e premi Medley.');return}
+ if(state.fading){
+  if(context.currentTime>=state.fading.until){
+   if(state.fading.ending){finishMedley('Medley terminato. Se REC è attivo, premi Stop REC per salvare.');return}
+   current.deck.audio.pause();state.weights.set(current.deck,0);state.index++;state.weights.set(state.tracks[state.index].deck,.7);state.fading=null;levels();
+   medleyStatus.textContent='Medley · pista '+state.tracks[state.index].deck.name+' ('+(state.index+1)+'/'+state.tracks.length+')';
+  }
+ }else if(!state.busy){
+  const remaining=current.end-current.deck.audio.currentTime;
+  if(state.index<state.tracks.length-1&&remaining<=Math.min(state.fade,current.length/3))medleyNext(state);
+  else if(state.index===state.tracks.length-1&&remaining>0&&remaining<=Math.min(state.fade,current.length/3)){
+   const now=context.currentTime,seconds=Math.max(.05,remaining),param=gains.get(current.deck.audio).gain,volume=Number(current.deck.level.value)/100*.7;
+   param.cancelScheduledValues(0);param.setValueAtTime(volume,now);param.setValueCurveAtTime(curve(true,volume),now,seconds);state.fading={until:now+seconds,ending:true};
+  }
+  else if(current.deck.audio.ended||remaining<=.05)finishMedley('Medley terminato. Se REC è attivo, premi Stop REC per salvare.');
+  else if(current.deck.audio.paused)finishMedley('Medley in pausa. Premi Medley automatico per ripartire.');
+ }
+ if(autoMedley===state)medleyTimer=setTimeout(()=>medleyTick(state),100);
+}
+medleyStop.onclick=()=>finishMedley('Medley fermato. Puoi usare di nuovo i comandi manuali.');
+medleyStart.onclick=async()=>{
+ if(autoMedley)return;
+ const loaded=decks.filter(deck=>by('mms-medley-use-'+deck.name).checked&&deck.audio.getAttribute('src'));
+ if(loaded.length<2){medleyStatus.textContent='Carica almeno due file nelle piste A, B o C.';return}
+ const controls=[...box.querySelectorAll('.mms-mixer-deck :is(button,input,select),#mms-mixer-fade,#mms-medley-length,#mms-medley-fade,#mms-medley-tracks input')].map(element=>[element,element.disabled]);
+ const state={tracks:loaded.map(deck=>({deck,start:deck.audio.currentTime||0})),weights:new Map(),index:0,busy:true,fading:null,controls,previousMix:enabled,fade:Number(by('mms-medley-fade').value)};
+ autoMedley=state;enabled=true;toggle.checked=true;box.querySelector('summary').textContent='Mixer · medley automatico';
+ medleyStart.disabled=true;medleyStop.disabled=false;for(const [element]of controls)element.disabled=true;
+ media().forEach(element=>element.pause());try{youtube()?.pauseVideo()}catch{}
+ let timeout;
+ try{
+  if(!connect())throw Error('Medley non disponibile in questo browser.');
+  for(const gain of gains.values()){gain.gain.cancelScheduledValues(0);gain.gain.setValueAtTime(0,context.currentTime)}
+  // Prime every selected media element from this user gesture, including on iPhone.
+  const priming=Promise.all(state.tracks.map(track=>track.deck.audio.play()));
+  await Promise.race([priming,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Un file non è pronto o non è riproducibile.')),12000)})]);
+  clearTimeout(timeout);
+  if(autoMedley!==state){state.tracks.forEach(track=>track.deck.audio.pause());return}
+  const limit=Number(by('mms-medley-length').value);
+  for(const track of state.tracks){
+   track.deck.audio.pause();const duration=track.deck.audio.duration;
+   if(!Number.isFinite(duration)||duration<=.1)throw Error('Un file non ha una durata valida.');
+   if(!limit||duration-track.start<.5)track.start=0;
+   track.length=Math.min(limit||duration,duration-track.start);track.end=track.start+track.length;track.deck.audio.currentTime=track.start;
+  }
+  state.weights.set(state.tracks[0].deck,.7);levels();await state.tracks[0].deck.audio.play();
+  if(autoMedley!==state)return;state.busy=false;medleyStatus.textContent='Medley · pista '+state.tracks[0].deck.name+' (1/'+state.tracks.length+')';medleyTick(state);
+ }catch(error){if(autoMedley===state)finishMedley(error.message||'Impossibile avviare il medley. Le piste restano disponibili.')}
+ finally{clearTimeout(timeout)}
+};
+window.addEventListener('pagehide',()=>{if(autoMedley)finishMedley('Medley fermato all’uscita dalla pagina.')});
 levels();refreshLibrary();
 })();
