@@ -97,4 +97,47 @@ save.onclick=()=>{
  by('smart-save').scrollIntoView({block:'start'});
 };
 new MutationObserver(previewState).observe(by('queue-title'),{childList:true,subtree:true});previewState();
+// Freeze the local listening order and prepare the next source before the ended gesture.
+const continuous=by('continuous'),continuousKey='mms-player-local-continuous';let localSequence=null;
+try{continuous.checked=localStorage.getItem(continuousKey)!=='false'}catch{continuous.checked=true}
+function clearSequence(){if(localSequence?.ready)URL.revokeObjectURL(localSequence.ready.url);localSequence=null}
+function prepareNext(state){
+ const next=state.items[state.index+1];state.ready=null;state.error=null;
+ state.pending=(async()=>{
+  if(!next)return;
+  try{
+   const file=await dbOp('get',next.id);if(localSequence!==state)return;
+   if(!file)throw Error('Il file del prossimo brano non è presente in questo archivio.');
+   const blob=await window.mmsPrepareMedia(file,state.media.id==='audio');if(localSequence!==state)return;
+   state.ready={song:next,url:URL.createObjectURL(blob)};
+  }catch(error){if(localSequence===state)state.error=error.message||'Il prossimo file non è leggibile.'}
+ })();
+}
+function trackLocal(media){
+ if(!continuous.checked||!['audio','video'].includes(media.id))return;
+ if(localSequence?.id===playingId&&localSequence.media===media)return;
+ if(localSequence?.advancing===playingId){const state=localSequence;state.id=playingId;state.index++;state.advancing=null;prepareNext(state);return}
+ clearSequence();const selected=library.find(s=>s.id===playingId);if(!selected)return;
+ const candidates=(document.body.classList.contains('mms-minimal')?library:visible()).filter(s=>s.type==='local');
+ const items=candidates.some(s=>s.id===selected.id)?candidates:library.filter(s=>s.type==='local'&&s.mood===selected.mood);
+ const state={id:playingId,items:items.slice(),index:items.findIndex(s=>s.id===playingId),media};localSequence=state;prepareNext(state);
+}
+continuous.addEventListener('change',()=>{try{localStorage.setItem(continuousKey,String(continuous.checked))}catch{}clearSequence();if(continuous.checked)for(const id of ['audio','video'])if(!by(id).paused)trackLocal(by(id))});
+document.addEventListener('play',event=>{if(['audio','video'].includes(event.target.id))trackLocal(event.target);else if(event.target instanceof HTMLMediaElement)clearSequence()},true);
+const previousClaim=window.mmsPlayback?.claim;if(previousClaim)window.mmsPlayback.claim=function(source){if(source==='youtube')clearSequence();return previousClaim(source)};
+for(const id of ['audio','video'])by(id).onended=()=>{
+ const state=localSequence;if(!continuous.checked||!state||state.media!==by(id)||state.id!==playingId)return;
+ if(!state.items[state.index+1]){by('playing').textContent='Riproduzione locale terminata.';clearSequence();return}
+ function advance(){
+  if(localSequence!==state||!continuous.checked||playingId!==state.id)return;
+  const ready=state.ready;if(!ready){by('playing').textContent=state.error||'Il prossimo file non è pronto. Premi Play per riprendere.';return}
+  if(!library.some(s=>s.id===ready.song.id)){by('playing').textContent='Il prossimo brano è stato rimosso dalla raccolta.';clearSequence();return}
+  state.ready=null;state.advancing=ready.song.id;const previousURL=objectURL;objectURL=ready.url;playingId=ready.song.id;
+  state.media.src=ready.url;state.media.hidden=false;by('playing').textContent=ready.song.title;
+  state.media.play().catch(()=>{by('playing').textContent=ready.song.title+' · Il browser richiede un tocco su Play per continuare.'});
+  if(previousURL)URL.revokeObjectURL(previousURL);
+ }
+ if(state.ready)advance();else{by('playing').textContent='Preparazione del prossimo brano…';state.pending.then(advance)}
+};
+window.addEventListener('pagehide',clearSequence);
 })();
