@@ -52,7 +52,7 @@ exportButton.onclick=async()=>{
   const prefix=MAGIC+String(header.size).padStart(12,'0')+'\n'+await hash(header)+'\n';
   const archive=new Blob([prefix,header,...files.map(file=>file.blob)],{type:'application/octet-stream'});
   if(backupURL)URL.revokeObjectURL(backupURL);backupURL=URL.createObjectURL(archive);
-  save.href=backupURL;save.download='MMS-completo-'+new Date().toISOString().slice(0,10)+'.mms';save.hidden=false;
+  save.href=backupURL;save.download='MMS-backup-completo.mms';save.hidden=false;
   status.textContent='Backup verificato: '+library.length+' brani, '+files.length+' file ('+(archive.size/1048576).toFixed(1)+' MB). Premi “Salva MMS completo in File”.';
  }catch(error){status.textContent=error.message||'Backup non riuscito. I dati originali sono intatti.'}finally{setBusy(false)}
 };
