@@ -1,14 +1,12 @@
 /* Shorter listening path; preserve the existing library and playback engines. */
 (()=>{'use strict';
 const by=id=>document.getElementById(id),method=by('method'),player=by('mms-player'),panel=by('mm-panel');
-// Set a default only for new users; never overwrite a working saved method.
+// Start listening inside MMS at every launch; external actions remain explicit.
+method.value='mms';
 try{
- if(localStorage.getItem('mms-mood-method')===null){
-  method.value='mms';localStorage.setItem('mms-mood-method',JSON.stringify('mms'));
-  localStorage.setItem('mms-mood-method-v262-explicit','true');
- }
-}catch{method.value='mms'}
-if(new URL(location.href).searchParams.get('player')==='internal')method.value='mms';
+ localStorage.setItem('mms-mood-method',JSON.stringify('mms'));
+ localStorage.setItem('mms-mood-method-v262-explicit','true');
+}catch{}
 for(const option of method.options)option.textContent=({mms:'Dentro MMS',https:'Apri nel browser',brave:'Apri in Brave (esterno)'})[option.value]||option.textContent;
 if(typeof isAppleMobile!=='undefined'&&isAppleMobile){
  const help=document.createElement('details');help.id='mms-brave-help';
