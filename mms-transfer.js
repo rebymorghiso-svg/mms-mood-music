@@ -5,16 +5,27 @@ const allowed=key=>/^mms-(mood-|layout-|player-)/.test(key);
 const snapshot=()=>Object.fromEntries(Object.keys(localStorage).filter(allowed).map(key=>[key,localStorage.getItem(key)]));
 const hash=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('');
 let busy=false,backupURL=null;
-const box=document.createElement('details');box.id='mms-transfer';
-box.innerHTML=`<summary>Passaggio completo a Brave · una sola volta</summary><p>Il backup completo include raccolte, playlist/categorie, preferiti, copertine personali e tutti i file salvati in MMS. Non cancella nulla dall’app attuale e non usa servizi cloud.</p><button id="mms-full-export" type="button">1 · Prepara backup completo</button><a id="mms-full-save" hidden>Salva MMS completo in File</a><p>In Brave importa questo file. L’importazione non sovrascrive una raccolta diversa già presente.</p><label for="mms-full-file">2 · Importa backup completo in Brave</label><input id="mms-full-file" type="file" accept=".mms,application/octet-stream"><p id="mms-transfer-status" role="status" aria-live="polite">La raccolta attuale resta al sicuro qui.</p><button id="mms-transfer-reload" type="button" hidden>Apri la raccolta trasferita</button><details><summary>3 · Un’icona, un tocco</summary><p>Su iPhone apri Comandi Rapidi, crea un comando con l’azione Brave “Apri sito web” e inserisci questo indirizzo. Poi scegli “Aggiungi alla schermata Home” e chiamalo MMS Mood Music.</p><input id="mms-shortcut-url" type="url" readonly aria-label="Indirizzo MMS per il comando Brave"><button id="mms-shortcut-copy" type="button">Copia indirizzo per l’icona</button><p>Questa configurazione serve una sola volta. Poi l’icona aprirà MMS in Brave, con YouTube nel player interno. Il blocco degli annunci dipende dalle protezioni di Brave.</p><p>Conserva l’icona e il backup originali finché hai verificato i brani nel nuovo avvio.</p></details>`;
-(by('mms-brave-help')||by('export').closest('section')).append(box);
+const box=document.createElement('section');box.id='mms-transfer';
+box.innerHTML=`<h2 id="mms-backup-title">Backup</h2><p>Il backup completo include raccolte, playlist/categorie, preferiti, copertine personali e tutti i file salvati in MMS. Non cancella nulla dall’app attuale e non usa servizi cloud.</p><button id="mms-full-export" type="button">Salva backup completo</button><a id="mms-full-save" hidden>Salva MMS completo in File</a><p>Per recuperare la raccolta, scegli il backup completo salvato in File. Una raccolta diversa già presente non viene sovrascritta.</p><label for="mms-full-file">Ripristina backup</label><input id="mms-full-file" type="file" accept=".mms,application/octet-stream"><p id="mms-transfer-status" role="status" aria-live="polite">La raccolta attuale resta al sicuro qui.</p><button id="mms-transfer-reload" type="button" hidden>Apri la raccolta trasferita</button><details><summary>Passa a Brave</summary><p>Salva prima il backup completo qui sopra. Apri MMS in Brave e usa Ripristina backup per ritrovare brani, playlist e preferiti.</p><button id="mms-backup-brave" type="button">Apri MMS in Brave</button><p>Su iPhone apri Comandi Rapidi, crea un comando con l’azione Brave “Apri sito web” e inserisci questo indirizzo. Poi scegli “Aggiungi alla schermata Home” e chiamalo MMS Mood Music.</p><input id="mms-shortcut-url" type="url" readonly aria-label="Indirizzo MMS per il comando Brave"><button id="mms-shortcut-copy" type="button">Copia indirizzo per l’icona</button><p>Questa configurazione serve una sola volta. Poi l’icona aprirà MMS in Brave, con YouTube nel player interno. Il blocco degli annunci dipende dalle protezioni di Brave.</p><p>Conserva l’icona e il backup originali finché hai verificato i brani nel nuovo avvio.</p></details>`;
+const dialog=document.createElement('dialog');dialog.id='mms-backup-dialog';dialog.setAttribute('aria-labelledby','mms-backup-title');
+const close=document.createElement('button');close.type='button';close.className='mms-backup-close';close.textContent='Chiudi';close.onclick=()=>dialog.close();dialog.append(close,box);document.body.append(dialog);
+const style=document.createElement('style');style.textContent=`#mms-backup-dialog{color:#eefaff;background:linear-gradient(140deg,#071d29,#100c1e 65%,#241126);border:1px solid #42e7f2;border-radius:20px;padding:18px;width:min(460px,calc(100vw - 28px));max-height:calc(100dvh - 40px);box-sizing:border-box;box-shadow:0 0 24px #00d9f233;overflow:auto}#mms-backup-dialog::backdrop{background:#000b}#mms-backup-dialog #mms-transfer{padding:0;margin:0;border:0;background:none;box-shadow:none}#mms-backup-dialog h2{margin:0 80px 18px 0}#mms-backup-dialog p{font-size:14px;line-height:1.45}#mms-backup-dialog .mms-backup-close{float:right;min-height:40px}#mms-full-export,#mms-full-restore,#mms-full-save{display:block;width:100%;box-sizing:border-box;min-height:46px;margin:10px 0;text-align:center;padding:12px;border-radius:12px;color:#fff;font-weight:700;text-decoration:none;background:linear-gradient(135deg,#075163,#072b3b);border:1px solid #24e8ed}#mms-full-restore{background:linear-gradient(135deg,#502345,#201127);border-color:#ff68ca}#mms-full-save[hidden]{display:none}#mms-full-file{display:none}#mms-backup-dialog details{margin-top:16px}#mms-backup-dialog label[for="mms-full-file"]{display:none}`;document.head.append(style);
+function openBackup(){if(!dialog.open)dialog.showModal()}
+const actions=by('export').parentElement;
+const legacy=document.createElement('details');legacy.innerHTML='<summary>Vecchi backup JSON</summary><p>Solo elenco brani, playlist e preferiti: i file musicali non sono inclusi.</p>';
+by('export').textContent='Esporta elenco JSON';by('import').textContent='Importa vecchio JSON';legacy.append(by('export'),by('import'));box.append(legacy);
+function addLauncher(parent){if(!parent)return;const button=document.createElement('button');button.type='button';button.textContent='Backup';button.className='mms-backup-open';button.onclick=openBackup;parent.append(button)}
+addLauncher(actions);addLauncher(by('mm-tools')||by('top-nav'));
+const restore=document.createElement('button');restore.type='button';restore.id='mms-full-restore';restore.textContent='Ripristina backup';restore.onclick=()=>by('mms-full-file').click();by('mms-full-file').before(restore);
+by('mms-backup-brave').onclick=()=>{const url=new URL('.',location.href);url.searchParams.set('player','internal');url.searchParams.set('transfer','1');location.href='brave://open-url?url='+encodeURIComponent(url.href)};
+by('mms-open-in-brave')?.before(Object.assign(document.createElement('button'),{type:'button',textContent:'Backup e passaggio a Brave',onclick:openBackup}));
 const status=by('mms-transfer-status'),exportButton=by('mms-full-export'),input=by('mms-full-file'),save=by('mms-full-save');
 const icon=document.createElement('a');icon.href='./mms-shortcut-icon.png';icon.download='MMS-icona-Brave.png';icon.id='mms-shortcut-icon';icon.textContent='Scarica l’icona con le cuffie neon originali';
 const iconHint=document.createElement('p');iconHint.textContent='Quando aggiungi il comando alla Home, tocca l’icona e scegli questa immagine. L’icona attuale resta separata e disponibile.';
 by('mms-shortcut-copy').after(icon,iconHint);
 const shortcut=new URL('.',location.href);shortcut.searchParams.set('player','internal');by('mms-shortcut-url').value=shortcut.href;
 by('mms-shortcut-copy').onclick=async()=>{try{await navigator.clipboard.writeText(shortcut.href);status.textContent='Indirizzo copiato. Usalo nell’azione Brave di Comandi Rapidi.'}catch{by('mms-shortcut-url').select();status.textContent='Seleziona e copia l’indirizzo qui sopra.'}};
-function setBusy(value){busy=value;exportButton.disabled=value;input.disabled=value}
+function setBusy(value){busy=value;exportButton.disabled=value;input.disabled=value;restore.disabled=value}
 async function records(){
  const database=await db();return new Promise((resolve,reject)=>{
   const tx=database.transaction('files','readonly'),store=tx.objectStore('files'),keys=store.getAllKeys(),values=store.getAll();
@@ -24,7 +35,7 @@ async function records(){
 function list(storage){const items=JSON.parse(storage[KEY]||'[]');if(!Array.isArray(items))throw Error('Raccolta non valida.');return items}
 async function hashes(blob){const result=[];for(let p=0;p<blob.size;p+=CHUNK)result.push(await hash(blob.slice(p,p+CHUNK)));return result}
 exportButton.onclick=async()=>{
- if(busy)return;setBusy(true);
+ if(busy)return;save.hidden=true;setBusy(true);
  try{
   status.textContent='Controllo dei file e preparazione del backup…';
   const storage=snapshot(),files=await records(),library=list(storage);
@@ -99,7 +110,6 @@ let receipt=null;try{receipt=JSON.parse(sessionStorage.getItem('mms-transfer-rec
 if(receipt&&Number.isInteger(receipt.songs)&&Number.isInteger(receipt.files))status.textContent='Trasferimento completato: '+receipt.songs+' brani e '+receipt.files+' file. Controlla raccolte e preferiti; l’app originale è intatta.';
 if(new URL(location.href).searchParams.get('transfer')==='1'||receipt){
  by('mm-nav')?.querySelector('button')?.click();if(!by('mm-panel')&&typeof openFold==='function')openFold('discover');
- box.open=true;for(let node=box.parentElement;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
- requestAnimationFrame(()=>box.scrollIntoView({block:'start'}));
+ openBackup();
 }
 })();
