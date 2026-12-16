@@ -132,6 +132,7 @@ function refreshLibrary(){
 }
 async function load(deck,blob,title){
  const token=deck.token;
+ deck.loading=true;deck.error=null;
  if(autoMedley)finishMedley('Medley fermato: selezione dei brani cambiata.');
  deck.audio.pause();deck.audio.removeAttribute('src');deck.audio.load();
  const previous=urls.get(deck.audio);if(previous)URL.revokeObjectURL(previous);
@@ -139,8 +140,10 @@ async function load(deck,blob,title){
  try{
   const ready=window.mmsPrepareMedia?await window.mmsPrepareMedia(blob,true):blob;
   if(token!==deck.token)return;
-  const url=URL.createObjectURL(ready);urls.set(deck.audio,url);deck.audio.src=url;deck.status.textContent=title;deck.status.title=title;
- }catch(error){if(token===deck.token){deck.status.textContent=error.message||'Impossibile leggere il file salvato.';deck.status.title=deck.status.textContent}}
+  const url=URL.createObjectURL(ready);urls.set(deck.audio,url);deck.audio.src=url;deck.title=title;deck.mime=ready.type;deck.loading=false;deck.status.textContent=title;deck.status.title=title;
+  // iOS may defer metadata until Play. Do not leave Play disabled after the emptied event.
+  deck.update();deck.audio.load();
+ }catch(error){if(token===deck.token){deck.loading=false;deck.error=error.message||'Impossibile leggere il file salvato.';deck.status.textContent=deck.error;deck.status.title=deck.error;deck.update()}}
 }
 for(const deck of decks){
  const play=deck.card.querySelector('.mms-deck-play'),seek=deck.card.querySelector('.mms-deck-seek'),time=deck.card.querySelector('.mms-deck-time');
@@ -150,13 +153,14 @@ for(const deck of decks){
   const timed=Number.isFinite(duration)&&duration>0;seek.disabled=!!autoMedley||!timed;if(d.activeElement!==seek)seek.value=timed?String(position/duration*100):'0';
   time.textContent=Math.floor(position/60)+':'+String(Math.floor(position%60)).padStart(2,'0');
  }
- play.onclick=()=>{if(deck.audio.paused)deck.audio.play().catch(()=>{deck.status.textContent='Premi Play o scegli un altro file.'});else deck.audio.pause()};
+ deck.update=update;
+ play.onclick=()=>{if(deck.audio.paused)deck.audio.play().catch(error=>{deck.status.textContent=error.name==='NotAllowedError'?'Il browser richiede un nuovo tocco su Play.':'Avvio non riuscito: '+(error.name||'errore audio');by('mms-medley-status').textContent='Pista '+deck.name+' · '+deck.status.textContent});else deck.audio.pause()};
  seek.oninput=()=>{if(Number.isFinite(deck.audio.duration))deck.audio.currentTime=Number(seek.value)/100*deck.audio.duration};
  for(const event of ['play','pause','ended','loadedmetadata','emptied','timeupdate','durationchange'])deck.audio.addEventListener(event,update);
  deck.select.addEventListener('focus',refreshLibrary);
  deck.level.addEventListener('input',levels);
  deck.audio.addEventListener('play',connect);
- deck.audio.addEventListener('error',()=>{deck.status.textContent='File non riproducibile su questo dispositivo. Scegli un altro file.'});
+ deck.audio.addEventListener('error',()=>{if(deck.loading||!deck.audio.getAttribute('src')||!deck.audio.error)return;const code=deck.audio.error.code;deck.error='Errore lettore '+code+' · '+(deck.mime||'tipo sconosciuto');deck.status.textContent=deck.error;deck.status.title=deck.error;by('mms-medley-status').textContent='Pista '+deck.name+' · '+deck.error;update()});
  deck.file.addEventListener('change',()=>{++deck.token;const file=deck.file.files[0];if(file){deck.select.value='';load(deck,file,file.name)}});
  deck.select.addEventListener('change',async()=>{
   const token=++deck.token,id=deck.select.value;if(!id)return;
@@ -270,6 +274,7 @@ medleyStart.onclick=async()=>{
  if(autoMedley)return;
  const loaded=decks.filter(deck=>by('mms-medley-use-'+deck.name).checked&&deck.audio.getAttribute('src'));
  if(loaded.length<2){medleyStatus.textContent='Carica almeno due file nelle piste A, B o C.';return}
+ medleyStatus.textContent='Preparazione del medley…';
  const controls=[...box.querySelectorAll('.mms-mixer-deck :is(button,input,select),#mms-mixer-fade,#mms-medley-length,#mms-medley-fade,#mms-medley-tracks input')].map(element=>[element,element.disabled]);
  const state={tracks:loaded.map(deck=>({deck,start:deck.audio.currentTime||0})),weights:new Map(),index:0,busy:true,fading:null,controls,previousMix:enabled,fade:Number(by('mms-medley-fade').value)};
  autoMedley=state;enabled=true;toggle.checked=true;box.querySelector('summary').textContent='Mixer · medley automatico';
