@@ -130,11 +130,17 @@ function refreshLibrary(){
   deck.select.value=current;
  }
 }
-function load(deck,blob,title){
+async function load(deck,blob,title){
+ const token=deck.token;
  if(autoMedley)finishMedley('Medley fermato: selezione dei brani cambiata.');
  deck.audio.pause();deck.audio.removeAttribute('src');deck.audio.load();
  const previous=urls.get(deck.audio);if(previous)URL.revokeObjectURL(previous);
- const url=URL.createObjectURL(blob);urls.set(deck.audio,url);deck.audio.src=url;deck.status.textContent=title;deck.status.title=title;
+ deck.status.textContent='Preparazione del file…';
+ try{
+  const ready=window.mmsPrepareMedia?await window.mmsPrepareMedia(blob):blob;
+  if(token!==deck.token)return;
+  const url=URL.createObjectURL(ready);urls.set(deck.audio,url);deck.audio.src=url;deck.status.textContent=title;deck.status.title=title;
+ }catch(error){if(token===deck.token){deck.status.textContent=error.message||'Impossibile leggere il file salvato.';deck.status.title=deck.status.textContent}}
 }
 for(const deck of decks){
  const play=deck.card.querySelector('.mms-deck-play'),seek=deck.card.querySelector('.mms-deck-seek'),time=deck.card.querySelector('.mms-deck-time');

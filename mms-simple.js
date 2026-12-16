@@ -1,6 +1,20 @@
 /* Shorter listening path; preserve the existing library and playback engines. */
 (()=>{'use strict';
 const by=id=>document.getElementById(id),method=by('method'),player=by('mms-player'),panel=by('mm-panel');
+// Rebuild file-backed IDB blobs for iOS media; never rewrite the saved original.
+window.mmsPrepareMedia=async file=>{
+ const apple=typeof isAppleMobile!=='undefined'&&isAppleMobile;
+ const data=await (apple?file:file.slice(0,64)).arrayBuffer(),a=new Uint8Array(data);
+ const tag=(p,n)=>String.fromCharCode(...a.subarray(p,p+n));let type=file.type;
+ if(tag(0,3)==='ID3'||(a[0]===255&&(a[1]&224)===224&&(a[1]&6)!==0))type='audio/mpeg';
+ else if(tag(0,4)==='RIFF'&&tag(8,4)==='WAVE')type='audio/wav';
+ else if(tag(4,4)==='ftyp')type=await mmsMp4TrackKind(file)==='video'?'video/mp4':'audio/mp4';
+ else if(a[0]===255&&(a[1]&246)===240)type='audio/aac';
+ else if(tag(0,4)==='fLaC')type='audio/flac';
+ else if(tag(0,4)==='OggS')type='audio/ogg';
+ if(!a.length)throw Error('Il file salvato è vuoto. L’originale non è stato modificato.');
+ return apple?new Blob([data],{type}):type!==file.type?new Blob([file],{type}):file;
+};
 // Start listening inside MMS at every launch; external actions remain explicit.
 method.value='mms';
 try{
