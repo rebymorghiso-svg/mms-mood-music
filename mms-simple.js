@@ -59,28 +59,27 @@ if(panel){
 }
 const search=by('search'),searchBox=search.closest('.quick-search');
 const go=[...searchBox.querySelectorAll('button')].find(button=>button.textContent.trim()==='Cerca');
-function selectedSource(event){return (!go?event?.target?.closest('button[data-source]')?.dataset.source:null)||searchBox.querySelector('button[data-source][aria-pressed="true"]')?.dataset.source||'youtube'}
-function updateSearch(){
- if(!go)return;
- const source=selectedSource();if(source==='local')return;
- const parsed=parse(search.value);
- const internal=method.value==='mms'&&parsed?.id&&['youtube','music'].includes(source);
- go.textContent=internal?'▶ Ascolta qui':'Cerca su '+({youtube:'YouTube',music:'YT Music',spotify:'Spotify'}[source]||'YouTube')+' ↗';
- search.placeholder=source==='spotify'?'Artista o titolo su Spotify':'Link YouTube o nome da cercare';
-}
-function directPlay(event){
- if(method.value!=='mms'||!['youtube','music'].includes(selectedSource(event)))return;
- if(event.type==='keydown'&&(event.key!=='Enter'||event.target!==search))return;
- if(event.type==='click'&&(go?event.target.closest('button')!==go:!event.target.closest('button[data-source]')))return;
- const parsed=parse(search.value);if(!parsed?.id)return;
- event.preventDefault();event.stopImmediatePropagation();
- const saved=library.find(song=>song.type!=='local'&&parse(song.url)?.id===parsed.id);
- queueStart(saved||{id:'mms-preview-'+parsed.id,title:'YouTube · ascolto dal link',url:parsed.url,type:'youtube',mood:current});
-}
-searchBox.addEventListener('click',directPlay,true);searchBox.addEventListener('keydown',directPlay,true);
-search.addEventListener('input',updateSearch);method.addEventListener('change',updateSearch);
-searchBox.querySelectorAll('button[data-source]').forEach(button=>button.addEventListener('click',()=>queueMicrotask(updateSearch)));
+if(go){
+const external=document.createElement('button');external.type='button';external.id='mms-source-external';external.style.cssText='width:100%;margin-top:7px;background:#102332;border:1px solid #38bdf8;color:#fff';external.textContent='↗ Apri fonte esterna';go.after(external);
+const help=document.createElement('p');help.style.cssText='font-size:12px;color:#d8b8ff;margin:6px 0';external.after(help);
+const results=document.createElement('div');results.id='mms-internal-results';help.after(results);
+const spot=document.createElement('section');spot.hidden=true;spot.id='mms-spotify-player';const close=document.createElement('button');close.type='button';close.textContent='Chiudi lettore Spotify';const frame=document.createElement('iframe');frame.title='Lettore ufficiale Spotify';frame.style.cssText='width:100%;height:352px;border:0;border-radius:12px';frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';spot.append(close,frame);(panel||searchBox).append(spot);
+function clearSpotify(){spot.hidden=true;frame.removeAttribute('src')}
+close.onclick=clearSpotify;
+function selectedSource(){return searchBox.querySelector('button[data-source][aria-pressed="true"]')?.dataset.source||'youtube'}
+const names={youtube:'YouTube',music:'YT Music',spotify:'Spotify'};
+function sourceURL(q,source){const p=parse(q);if(p&&(source==='spotify'?p.source==='Spotify':!!p.id))return p.url;return (source==='spotify'?'https://open.spotify.com/search/':source==='music'?'https://music.youtube.com/search?q=':'https://www.youtube.com/results?search_query=')+encodeURIComponent(q)}
+function remember(){try{sessionStorage.setItem('mms-source-query-v1',JSON.stringify({query:search.value,source:selectedSource()}))}catch{}}
+function updateSearch(){const source=selectedSource();external.hidden=help.hidden=results.hidden=source==='local';if(source==='local')return;go.textContent='▶ Ascolta in MMS';go.style.borderColor='#bd65ff';external.textContent='↗ Apri '+names[source]+' all’esterno';search.placeholder='Titolo, artista o link del brano';help.textContent='MMS: link o brani già salvati. Esterno: ricerca completa su '+names[source]+'.';results.replaceChildren();remember()}
+function compatible(p,source){return p&&(source==='spotify'?p.source==='Spotify':!!p.id)}
+function playInside(p,song){results.replaceChildren();if(p.id){clearSpotify();queueStart(song||{id:'mms-preview-'+p.id,title:(p.source||'YouTube')+' · ascolto dal link',url:p.url,type:'youtube',mood:current});return}const u=new URL(p.url);const match=u.pathname.match(/^\/(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)\/?$/);if(!match){help.textContent='Incolla il link Spotify di un brano, album o playlist.';return}queueStop();for(const id of ['audio','video'])by(id)?.pause();openFold('mms-player');spot.hidden=false;frame.src='https://open.spotify.com/embed/'+match[1]+'/'+match[2];spot.scrollIntoView({block:'center'});help.textContent='Lettore ufficiale Spotify: durata, accesso e annunci dipendono da Spotify.'}
+function internal(event){if(selectedSource()==='local')return;if(event.type==='keydown'&&(event.key!=='Enter'||event.target!==search))return;if(event.type==='click'&&event.target.closest('button')!==go)return;event.preventDefault();event.stopImmediatePropagation();const q=search.value.trim(),source=selectedSource();remember();results.replaceChildren();if(!q){search.focus();return}const p=parse(q);if(compatible(p,source)){playInside(p,library.find(song=>parse(song.url)?.url===p.url));return}const words=q.toLocaleLowerCase('it').split(/\s+/);const matches=library.filter(song=>song.type!=='local'&&compatible(parse(song.url),source)&&words.every(w=>(song.title+' '+(song.artist||'')).toLocaleLowerCase('it').includes(w))).slice(0,30);for(const song of matches){const b=document.createElement('button');b.type='button';b.textContent='▶ '+song.title+(song.artist?' — '+song.artist:'');b.onclick=()=>playInside(parse(song.url),song);results.append(b)}help.textContent=matches.length?'Scegli un brano dalla raccolta MMS.':'Nessun brano salvato trovato. Cerca all’esterno, copia il link e incollalo qui per ascoltare in MMS.'}
+external.onclick=()=>{const q=search.value.trim();if(!q){search.focus();return}remember();const url=sourceURL(q,selectedSource());const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.click();help.textContent='Fonte aperta separatamente. Torna a MMS dal selettore app o dalla scheda precedente.'};
+searchBox.addEventListener('click',internal,true);searchBox.addEventListener('keydown',internal,true);
+search.addEventListener('input',updateSearch);searchBox.querySelectorAll('button[data-source]').forEach(b=>b.addEventListener('click',()=>queueMicrotask(updateSearch)));
+try{const saved=JSON.parse(sessionStorage.getItem('mms-source-query-v1')||'null');if(saved){searchBox.querySelector('button[data-source="'+(['youtube','music','spotify'].includes(saved.source)?saved.source:'youtube')+'"]')?.click();search.value=String(saved.query||'')}}catch{}
 updateSearch();
+}
 // A pasted link is a preview until the user explicitly saves it through the existing form.
 const save=document.createElement('button');save.type='button';save.id='mms-save-playing-link';save.textContent='＋ Salva nella raccolta';
 player.append(save);
